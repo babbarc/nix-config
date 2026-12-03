@@ -675,6 +675,10 @@ so `modules/dev/hermes-plugins.nix` simply symlinks this repo's plugin in.
 Unlike skills, a plugin also needs `hermes plugins enable <name>` (activation
 does this idempotently with `--no-allow-tool-override`, warn-not-die).
 
+## Host package ownership
+
+Host package ownership. The NixOS/WSL host stays fully declarative: no imperative user-profile installs and no channel-style drift. On a hybrid Arch host (the server today), pacman owns the system toolchain and system libraries and nix owns user-level apps and dev environments, so nix must never come first in PATH for a compiler; devToolchains.cCompiler is the pattern. That shadowing broke yay on 2026-11-09.
+
 ## Maintaining this file
 
 Keep this file for knowledge useful to almost every future agent session in this project.
