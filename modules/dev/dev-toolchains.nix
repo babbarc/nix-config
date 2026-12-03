@@ -20,9 +20,24 @@
     '';
   };
 
+  options.devToolchains.python3 = lib.mkOption {
+    type = lib.types.enum [ "nix" "system" ];
+    default = "nix";
+    example = "system";
+    description = ''
+      "nix" (default): pkgs.python3 is in home.packages. Right for a NixOS
+      host, where nix owns the whole system.
+
+      "system": no nix python in the home profile; the distro's own
+      /usr/bin/python3 serves instead. Right for a hybrid host where pacman
+      owns the system libraries and their python modules: a nix python first in
+      PATH makes a default-PATH makepkg install python packages under a
+      /nix/store prefix and build their C extensions against nix libpython.
+    '';
+  };
+
   config.home.packages = with pkgs; [
     nodejs_26
-    python3
     # jdk resolves to OpenJDK 21 (nixpkgs' current default) rather than the
     # newer major pacman has (jdk-openjdk 26) — no matching nixpkgs build
     # exists yet; not a mistake, see migration design doc.
@@ -43,5 +58,6 @@
   # needs a C compiler on PATH. With cCompiler = "nix", pkgs.gcc (the
   # wrapper) provides that `cc`; with "system", the host's own /usr/bin/cc
   # does, and nix must not shadow it.
-  ++ lib.optional (config.devToolchains.cCompiler == "nix") pkgs.gcc;
+  ++ lib.optional (config.devToolchains.cCompiler == "nix") pkgs.gcc
+  ++ lib.optional (config.devToolchains.python3 == "nix") pkgs.python3;
 }
