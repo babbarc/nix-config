@@ -36,8 +36,13 @@
     '';
   };
 
+  # python3 keeps its place between nodejs and jdk: list order reaches the
+  # profile's derivation, so moving it would rebuild hosts that keep it.
   config.home.packages = with pkgs; [
     nodejs_26
+  ]
+  ++ lib.optional (config.devToolchains.python3 == "nix") python3
+  ++ [
     # jdk resolves to OpenJDK 21 (nixpkgs' current default) rather than the
     # newer major pacman has (jdk-openjdk 26) — no matching nixpkgs build
     # exists yet; not a mistake, see migration design doc.
@@ -58,6 +63,5 @@
   # needs a C compiler on PATH. With cCompiler = "nix", pkgs.gcc (the
   # wrapper) provides that `cc`; with "system", the host's own /usr/bin/cc
   # does, and nix must not shadow it.
-  ++ lib.optional (config.devToolchains.cCompiler == "nix") pkgs.gcc
-  ++ lib.optional (config.devToolchains.python3 == "nix") pkgs.python3;
+  ++ lib.optional (config.devToolchains.cCompiler == "nix") pkgs.gcc;
 }
