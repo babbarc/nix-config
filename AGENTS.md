@@ -323,8 +323,9 @@ harnesses (claude, codex, kimi, opencode, grok) via `herdr integration
 install`, after `mkdir -p`ing each config dir herdr requires to pre-exist.
 firstmate's herdr backend floor is protocol 14 (needs `herdr` + `jq`;
 `python3` only for optional protocol-16 event push/ordering); all three are
-already declared on every host (jq in `firstmate.nix`, python3 in
-`dev-toolchains.nix`). Fish is the default shell everywhere; on wsl it lands
+present on every host (jq in `firstmate.nix`; python3 from
+`dev-toolchains.nix`, except where a host sets `devToolchains.python3 =
+"system"` so the distro's serves, as the Arch `server` does). Fish is the default shell everywhere; on wsl it lands
 at `/etc/profiles/per-user/<user>/bin/fish` (`programs.fish.enable` +
 `useUserPackages`), which herdr's chezmoi `default_shell` points at, and the
 integration hooks are POSIX `sh` + `python3` so they are shell-agnostic.

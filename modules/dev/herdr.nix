@@ -34,10 +34,10 @@ in
   # chezmoi-managed [terminal] default_shell points at. The integration hook
   # scripts below are deliberately POSIX `sh` + `python3` (invoked via
   # explicit `bash`/`sh` in each harness's own hook wiring), so they resolve
-  # regardless of the pane shell being fish. Their runtime deps are declared
-  # elsewhere and imported on every host: python3
-  # (modules/dev/dev-toolchains.nix) and jq (modules/dev/firstmate.nix, which
-  # firstmate's herdr backend also requires).
+  # regardless of the pane shell being fish. Their runtime deps come from
+  # elsewhere: python3 from modules/dev/dev-toolchains.nix, or from the distro
+  # where a host sets devToolchains.python3 = "system", and jq from
+  # modules/dev/firstmate.nix (which firstmate's herdr backend also requires).
 
   # One-time bootstrap: install the pinned herdr binary into ~/.local/bin only
   # when it is not already on PATH, so a fresh machine's first switch doesn't

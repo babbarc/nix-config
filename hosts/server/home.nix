@@ -22,6 +22,9 @@ in
   # first in PATH made default-PATH makepkg builds link nix glibc. See
   # modules/dev/dev-toolchains.nix.
   devToolchains.cCompiler = "system";
+  # Same split for python: `python3` resolves to pacman's /usr/bin/python3, so
+  # default-PATH makepkg builds use the system prefix and libpython.
+  devToolchains.python3 = "system";
 
   imports = [
     ../../modules/dev
