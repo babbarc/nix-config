@@ -42,7 +42,7 @@ let
   #   - browser.cdp_url: the Windows-Chrome CDP proxy contract
   # Everything else Hermes fills from its own defaults, and any runtime edit
   # Hermes persists is preserved by the merge below. No personal keys
-  # (memory, contacts, profiles, mcp_servers.qmd) ride along.
+  # (memory, contacts, profiles) ride along.
   minimalConfig = pkgs.writeText "hermes-home-config.yaml" ''
     model:
       default: deepseek-v4-flash

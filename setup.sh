@@ -835,7 +835,7 @@ verify_readiness() {
   local u
   case "$ROLE" in
     wsl) units=(hermes-gateway browser-proxy-windows) ;;
-    hermes) units=(hermes-gateway hermes-qmd hermes-vision-bridge hermes-baileys-watch hermes-browser-proxy hermes browser-proxy qmd) ;;
+    hermes) units=(hermes-gateway hermes-vision-bridge hermes-baileys-watch hermes-browser-proxy hermes browser-proxy) ;;
   esac
   if [ "${#units[@]}" -eq 0 ]; then
     vskip "systemd --user units: none declared for role $ROLE"

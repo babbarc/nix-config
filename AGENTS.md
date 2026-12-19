@@ -164,8 +164,8 @@ repo at `containers/systemd/`.
 home-manager config for the `hermes` system user (uid 1003) on the joy host,
 alongside `homeConfigurations.server` (yeti) on the same machine - needed
 because standalone home-manager activates per-user and the joy-stack quadlets
-must land in `/home/hermes/.config/`. It vendors three quadlets
-(`containers/systemd/hermes/{hermes,browser-proxy,qmd}.container`) synced
+must land in `/home/hermes/.config/`. It vendors two quadlets
+(`containers/systemd/hermes/{hermes,browser-proxy}.container`) synced
 verbatim from the joy-stack overlay (`gitea:babbarc/joy-stack.git`) with
 `Image=` pinned to `localhost/*:v2026.8.31-babbarc.1`; re-sync from the
 overlay when it bumps the tag. Deliberately does NOT adopt upstream
@@ -184,8 +184,8 @@ container-free shape ALONGSIDE the quadlets in the same profile
 with `hermesAgent.standaloneDeps = true`): engine
 (same `hermesRev`), full-brain instantiation, a Linux host-Chrome browser
 proxy (`containers/systemd/browser-proxy-linux.py`, Q1a), systemd --user
-units for gateway/vision-bridge/baileys-watch/qmd (Q2a native @tobilu/qmd,
-Q3a host CUPS is a documented root step, not a unit), and the browser-automation
+units for gateway/vision-bridge/baileys-watch (Q3a host CUPS is a
+documented root step, not a unit), and the browser-automation
 CLI/MCP pair the joy-stack container image bakes
 (`modules/dev/hermes-browser-tools.nix`: guarded `npm install --prefix
 ~/.local -g chrome-devtools-axi chrome-devtools-mcp`, same pattern as
@@ -195,7 +195,7 @@ module since the hermes profile imports no shared `modules/dev` list;
 gateway unit in `hermes-alps-services.nix`). Both paths build green
 and coexist until the captain's Phase C/D cut-over - the direct units are
 deliberately named `hermes-*` to avoid colliding with the podman
-quadlet-generated `hermes.service`/`browser-proxy.service`/`qmd.service`.
+quadlet-generated `hermes.service`/`browser-proxy.service`.
 See the scoping report (firstmate data dir) for the full design; do NOT
 retire the quadlets (Phase E) until the direct install is proven.
 
@@ -514,11 +514,12 @@ worth knowing here:
   skills list` (source `local`, must show the seven). Design report:
   `firstmate/data/hermes-axi-skills-design/report.md`. The alps full brain is
   unaffected - `modules/dev/joy-brain.nix` still symlinks its whole tree.
-- On alps, joy-brain's `config.yaml` declares `mcp_servers.qmd` ->
-  `http://localhost:8181/mcp` (the QMD sidecar), and the full-brain
-  instantiation carries it along. That is alps-only: the wsl seed declares no
-  MCP servers, and `modules/dev/hermes-agent.nix` adds the one it uses
-  (`cua-driver`) itself. See README "MCP servers".
+- The wsl seed declares no MCP servers; `modules/dev/hermes-agent.nix` adds
+  the one it uses (`cua-driver`) itself. The alps full brain takes its MCP
+  servers from joy-brain's own `config.yaml`, which declares none since
+  joy-brain dropped qmd; the pinned `joyBrainRev` predates that and still
+  seeds a `mcp_servers.qmd` entry that nothing here serves. See README "MCP
+  servers".
 - `HERMES_HOME` is `home.sessionVariables`, so it reaches interactive shells
   only (same gap firstmate.nix documents). The gateway is now a declared unit
   (`modules/dev/hermes-gateway.nix`, see the fleet section below); other

@@ -96,11 +96,10 @@ in
       # apt extras (git-lfs, sqlite3, netcat, pass+otp, poppler-utils,
       # python3-pil/imagemagick, Node LTS).
       #
-      # nodejs_24 (not the repo's usual nodejs_26): the container's qmd image
-      # built on NodeSource "latest LTS" (node 24 in this cycle), and qmd's
-      # native deps (better-sqlite3, sqlite-vec) ship prebuilt binaries for the
-      # LTS ABI - node 26 prebuilds are not guaranteed, which would force a
-      # node-gyp compile at activation.
+      # nodejs_24 (not the repo's usual nodejs_26) is the one Node line the
+      # direct install uses: hermes-alps-services.nix runs baileys-watch on it
+      # and hermes-browser-tools.nix installs with its npm, so npm packages run
+      # under the node that installed them. Move all three together.
       git
       ripgrep
       nodejs_24
