@@ -36,7 +36,7 @@ let
   # producer->consumer pair as one pipeline is fine because systemd restarts
   # the whole unit when the watcher exits.
   baileysWatchScript = pkgs.writeShellScript "hermes-baileys-watch" ''
-    ${pkgs.nodejs_24}/bin/node ${joyBrainDir}/scripts/whatsapp-poll/baileys-watch.js \
+    ${pkgs.nodejs_26}/bin/node ${joyBrainDir}/scripts/whatsapp-poll/baileys-watch.js \
       | ${pkgs.gnugrep}/bin/grep --line-buffered -a -v -E 'SessionEntry|_sessions|currentRatchet|ephemeralKeyPair|pairingEphemeralKeyPair|noiseKey|advSecretKey|adv_secret_key|signedIdentityKey|signedPreKey|pendingPreKey|"(root|chain|base|priv)Key"|myAppStateKeyId'
   '';
 in

@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/browser-proxy.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 515036a). Materialized
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit 19b4629). Materialized
 # for the `hermes` user via modules/hermes-joy-stack.nix. This is the
 # production browser proxy for hermes.container's BROWSER_CDP_URL (ports
 # 3333/3334) — distinct from yeti's own containers/systemd/browser-proxy-
@@ -16,8 +16,8 @@ After=network-online.target
 [Container]
 # Built locally on the host until cut-over (see build.sh / DEPLOY.md).
 # Once pushed to the registry, use:
-#   Image=alps:5000/browser-proxy:v2026.8.31-babbarc.1
-Image=localhost/browser-proxy:v2026.8.31-babbarc.1
+#   Image=alps:5000/browser-proxy:v0.23.0-babbarc.3
+Image=localhost/browser-proxy:v1.0.7-babbarc.6
 ContainerName=browser-proxy
 Network=host
 
@@ -31,14 +31,26 @@ Volume=%t/podman/podman.sock:/run/podman/podman.sock:Z
 Environment=CONTAINER_HOST=unix:///run/podman/podman.sock
 Environment=PYTHONUNBUFFERED=1
 # On-demand Chrome sidecar image (pinned; overridable).
-Environment=CONTAINER_IMAGE=localhost/hermes-browser:v2026.8.31-babbarc.1
+Environment=CONTAINER_IMAGE=localhost/hermes-browser:v1.0.7-babbarc.6
 # Browser clock zone; matches the egress IP (Hyperoptic, London).
 Environment=BROWSER_TZ=Europe/London
+# Sites whose pages are read at a human pace after they load: a few seconds of
+# pointer drift and a scroll flick that returns (browser_behaviour.py). Comma
+# separated, subdomains included; empty turns the pace off. Edit and restart the
+# proxy to apply. Seeded with eBay, whose Kasada wall scores behaviour.
+Environment=BROWSER_PACE_HOSTS=ebay.com,ebay.co.uk
 
 Exec=/usr/local/bin/python3 -u /proxy.py
+# On stop the proxy closes Chrome over CDP (Browser.close flushes cookies) and
+# waits up to 15s for it to exit before a signal stop; podman's default 10s
+# would SIGKILL the proxy mid-close.
+StopTimeout=35
 
 [Service]
-Restart=on-failure
+# always, not on-failure: the proxy exits 0 after its idle shutdown, and a clean
+# exit under on-failure left port 3333 dead until a human noticed. Headful Chrome
+# is the default browser for every session, so the proxy must always come back.
+Restart=always
 RestartSec=5
 
 [Install]

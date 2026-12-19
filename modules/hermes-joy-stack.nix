@@ -31,7 +31,7 @@
   #     contents (the joy-brain working tree, pass/.ssh/.gnupg for the hermes
   #     user) are data, not config. They live in joy-brain and on the host,
   #     never here. The quadlets reference them by plain name only.
-  #   - Building/pulling the three localhost/*:v2026.8.31-babbarc.1 images
+  #   - Building/pulling the three localhost/*:v1.0.7-babbarc.1 (hermes) and v1.0.7-babbarc.6 (browser-proxy, hermes-browser) images
   #     (hermes, browser-proxy, hermes-browser) is the overlay's
   #     build.sh job, run by hand on alps - deliberately not scripted here.
   #   - Creating the `hermes` user, `loginctl enable-linger hermes`, and the

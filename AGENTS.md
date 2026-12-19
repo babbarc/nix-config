@@ -167,7 +167,7 @@ because standalone home-manager activates per-user and the joy-stack quadlets
 must land in `/home/hermes/.config/`. It vendors two quadlets
 (`containers/systemd/hermes/{hermes,browser-proxy}.container`) synced
 verbatim from the joy-stack overlay (`gitea:babbarc/joy-stack.git`) with
-`Image=` pinned to `localhost/*:v2026.8.31-babbarc.1`; re-sync from the
+`Image=` pinned to `localhost/*:v1.0.7-babbarc.1` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
 overlay when it bumps the tag. Deliberately does NOT adopt upstream
 `nix/nixosModules.nix` (builds a different image). Named volumes, image
 build/pull, and the root-only pieces (user creation,
@@ -440,9 +440,9 @@ private clone and no SSH to `alps`. Full rationale + the curated skill subset
 + the not-vendored list live in README "Hermes agent (wsl)"; the sharp edges
 worth knowing here:
 
-- Hermes is a pinned `uv sync --extra all --locked --python 3.11` of
-  `github:NousResearch/hermes-agent` at tag `v2026.8.31` (revision
-  `29112bef099274229cadff79cdff7bf7b99c4b77`), into the writable checkout
+- Hermes is a pinned `uv sync --extra all --locked --python 3.14` of
+  `github:NousResearch/hermes-agent` at tag `v1.0.7` (revision
+  `364f6582025d4c9c85690e1030924699f175b02d`), into the writable checkout
   `~/.local/share/hermes-agent`. The checkout MUST be writable: uv's setuptools
   editable build writes `hermes_agent.egg-info` into the project tree, so a
   read-only nix-store source fails ("could not create 'hermes_agent.egg-info':

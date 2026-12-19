@@ -781,7 +781,7 @@ verify_readiness() {
         if hermes_version="$(hermes --version 2>/dev/null | head -n 1)" && [ -n "$hermes_version" ]; then
           vpass "hermes --version: $hermes_version"
         else
-          vfail "hermes --version failed (fix: cd ~/.local/share/hermes-agent && uv sync --extra all --locked --python 3.11)"
+          vfail "hermes --version failed (fix: cd ~/.local/share/hermes-agent && uv sync --extra all --locked --python 3.14)"
         fi
 
         local skills_out="" missing_skills="" s

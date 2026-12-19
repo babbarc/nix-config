@@ -1,11 +1,11 @@
 { config, lib, pkgs, dotfilesEnv, ... }:
 let
-  # Pinned upstream release. v2026.8.31 == pyproject 0.21.0 == revision
-  # 29112bef099274229cadff79cdff7bf7b99c4b77 - the same base the joy-stack
+  # Pinned upstream release. v1.0.7 == pyproject 1.0.6 == revision
+  # 364f6582025d4c9c85690e1030924699f175b02d - the same base the joy-stack
   # container image builds from (see containers/systemd/hermes/hermes.container
   # and modules/hermes-joy-stack.nix). Do not bump casually: a newer base needs
   # the same review the joy-stack DEPLOY.md describes before adoption.
-  hermesRev = "29112bef099274229cadff79cdff7bf7b99c4b77";
+  hermesRev = "364f6582025d4c9c85690e1030924699f175b02d";
   hermesRepo = "https://github.com/NousResearch/hermes-agent.git";
   checkout = "${config.home.homeDirectory}/.local/share/hermes-agent";
   venv = "${checkout}/venv";
@@ -96,13 +96,14 @@ in
       # apt extras (git-lfs, sqlite3, netcat, pass+otp, poppler-utils,
       # python3-pil/imagemagick, Node LTS).
       #
-      # nodejs_24 (not the repo's usual nodejs_26) is the one Node line the
-      # direct install uses: hermes-alps-services.nix runs baileys-watch on it
-      # and hermes-browser-tools.nix installs with its npm, so npm packages run
-      # under the node that installed them. Move all three together.
+      # nodejs_26 (the repo's usual line, matching the Node the joy-stack image
+      # bundles) is the one Node line the direct
+      # install uses: hermes-alps-services.nix runs baileys-watch on it and
+      # hermes-browser-tools.nix installs with its npm, so npm packages run under
+      # the node that installed them. Move all three together.
       git
       ripgrep
-      nodejs_24
+      nodejs_26
       python3
       poppler-utils
       imagemagick
@@ -141,8 +142,8 @@ in
         (
           [ -n "$_uv_conf" ] && export XDG_CONFIG_HOME="$_uv_conf" XDG_CONFIG_DIRS="$_uv_conf"
           cd "${checkout}"
-          UV_PROJECT_ENVIRONMENT="${venv}" "$_uv" sync --extra all --locked --python 3.11
-        ) || echo "warning: hermes-agent uv sync failed (offline?) - retry later with: cd ${checkout} && uv sync --extra all --locked --python 3.11" >&2
+          UV_PROJECT_ENVIRONMENT="${venv}" "$_uv" sync --extra all --locked --python 3.14
+        ) || echo "warning: hermes-agent uv sync failed (offline?) - retry later with: cd ${checkout} && uv sync --extra all --locked --python 3.14" >&2
         [ -n "$_uv_conf" ] && rmdir "$_uv_conf" 2>/dev/null || true
       fi
 
