@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/hermes.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 515036a) which is the
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit 19b4629) which is the
 # source of truth for the joy hermes-agent stack. Materialized for the
 # `hermes` user via modules/hermes-joy-stack.nix (see that file's header for
 # the full rationale). Re-sync from the overlay — never edit here — when the
@@ -19,8 +19,8 @@ After=network-online.target podman.socket
 [Container]
 # Built locally on the host until cut-over (see build.sh / DEPLOY.md).
 # Once pushed to the registry, use:
-#   Image=alps:5000/hermes:v2026.8.31-babbarc.1
-Image=localhost/hermes:v2026.8.31-babbarc.1
+#   Image=alps:5000/hermes:v1.0.7-babbarc.1
+Image=localhost/hermes:v1.0.7-babbarc.1
 ContainerName=hermes
 
 # Start the container's init system (s6-overlay) as internal root (0:0)
@@ -58,6 +58,16 @@ Network=host
 
 # Use the browserless sidecar for all browser automation.
 Environment=BROWSER_CDP_URL=http://localhost:3333
+
+# chrome-devtools-axi (the joy-brain browser skill's primary driver) attaches to
+# that same sidecar Chrome through the browser-proxy's /json/version endpoint —
+# without this it tries to launch its own Chrome, which the image does not have.
+# Live-verified against the running stack; see the PR that added this line.
+Environment=CHROME_DEVTOOLS_AXI_BROWSER_URL=http://localhost:3333
+
+# browser_harness prefixes the title of the tab it drives with a horse emoji
+# (BH_TAB_MARKER), which is document.title to every script on that page. Off.
+Environment=BH_TAB_MARKER=0
 
 # Pass the standard launch command (s6-overlay handles the rest natively)
 Exec=gateway run

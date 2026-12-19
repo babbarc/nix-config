@@ -36,7 +36,7 @@ let
   # producer->consumer pair as one pipeline is fine because systemd restarts
   # the whole unit when the watcher exits.
   baileysWatchScript = pkgs.writeShellScript "hermes-baileys-watch" ''
-    ${pkgs.nodejs_24}/bin/node ${joyBrainDir}/scripts/whatsapp-poll/baileys-watch.js \
+    ${pkgs.nodejs_26}/bin/node ${joyBrainDir}/scripts/whatsapp-poll/baileys-watch.js \
       | ${pkgs.gnugrep}/bin/grep --line-buffered -a -v -E 'SessionEntry|_sessions|currentRatchet|ephemeralKeyPair|pairingEphemeralKeyPair|noiseKey|advSecretKey|adv_secret_key|signedIdentityKey|signedPreKey|pendingPreKey|"(root|chain|base|priv)Key"|myAppStateKeyId'
   '';
 in
@@ -81,6 +81,9 @@ in
         # mcp_servers.chrome-devtools-mcp entry) drives - see
         # modules/dev/hermes-browser-tools.nix for the npm install.
         "CHROME_DEVTOOLS_AXI_BROWSER_URL=http://localhost:3333"
+        # browser-harness marks the title of every tab it drives unless this is
+        # 0, and any page script can read document.title. Matches live Joy.
+        "BH_TAB_MARKER=0"
       ];
       Restart = "always";
       RestartSec = 5;

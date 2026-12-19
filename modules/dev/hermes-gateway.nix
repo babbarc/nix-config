@@ -78,6 +78,9 @@ in
         # Route browser automation to the Windows-Chrome CDP proxy, same
         # contract as browser.cdp_url in the config seed.
         "BROWSER_CDP_URL=http://localhost:3333"
+        # browser-harness marks the title of every tab it drives unless this is
+        # 0, and any page script can read document.title. Matches live Joy.
+        "BH_TAB_MARKER=0"
       ];
       Restart = "always";
       RestartSec = 5;

@@ -20,7 +20,7 @@
   # Source of truth for the quadlets and the pinned image tags is the
   # joy-stack deployment overlay (Gitea gitea:babbarc/joy-stack.git). The
   # two files under containers/systemd/hermes/ are synced verbatim from it
-  # (commit 515036a) apart from a vendoring header. This deliberately does
+  # (commit 19b4629) apart from a vendoring header. This deliberately does
   # NOT adopt the upstream hermes-agent repo's nix/nixosModules.nix /
   # services.hermes-agent: that module builds an ubuntu:24.04 + /nix/store
   # image, not the fleet's forked OCI image, so it does not fit. Vendor the
@@ -31,9 +31,9 @@
   #     contents (the joy-brain working tree, pass/.ssh/.gnupg for the hermes
   #     user) are data, not config. They live in joy-brain and on the host,
   #     never here. The quadlets reference them by plain name only.
-  #   - Building/pulling the three localhost/*:v2026.8.31-babbarc.1 images
-  #     (hermes, browser-proxy, hermes-browser) is the overlay's
-  #     build.sh job, run by hand on alps - deliberately not scripted here.
+  #   - Building/pulling the three images the quadlets pin (hermes,
+  #     browser-proxy, hermes-browser) is the overlay's build.sh job, run by
+  #     hand on alps - deliberately not scripted here.
   #   - Creating the `hermes` user, `loginctl enable-linger hermes`, and the
   #     /mnt/nebula ACL for the runtime UID are root-only and cannot be
   #     declared by standalone (per-user) home-manager on Arch. They are
