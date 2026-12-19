@@ -1,9 +1,8 @@
 { lib, pkgs, ... }:
 {
-  # Mirrors the joy-stack container's browser-automation CLI/MCP pair (PR #3,
-  # 2026-09-10: chrome-devtools-axi@0.1.46 + chrome-devtools-mcp@1.17.0), so the
-  # `hermes` user's native direct-install environment on alps doesn't lose
-  # browser automation at the Phase C/D cut-over. The hermes profile
+  # Mirrors the browser-automation CLI/MCP pair joy-stack's Containerfile.hermes
+  # pins, so the `hermes` user's native direct-install environment on alps
+  # doesn't lose browser automation at the Phase C/D cut-over. The hermes profile
   # deliberately imports no shared modules/dev list (see hosts/hermes/home.nix),
   # so this is a small dedicated module rather than reusing
   # modules/dev/agent-cli-tools.nix's axiSuiteInstall directly - same guarded

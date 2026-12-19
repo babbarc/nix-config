@@ -81,6 +81,9 @@ in
         # mcp_servers.chrome-devtools-mcp entry) drives - see
         # modules/dev/hermes-browser-tools.nix for the npm install.
         "CHROME_DEVTOOLS_AXI_BROWSER_URL=http://localhost:3333"
+        # browser-harness marks the title of every tab it drives unless this is
+        # 0, and any page script can read document.title. Matches live Joy.
+        "BH_TAB_MARKER=0"
       ];
       Restart = "always";
       RestartSec = 5;
