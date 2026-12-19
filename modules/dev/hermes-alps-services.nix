@@ -11,8 +11,8 @@ let
   # 03-hermes-path). systemd --user units do NOT read the login shell profile,
   # so every unit below declares this PATH explicitly. Prepend joy's per-user
   # tool dirs (~/.npm-global/bin holds the Claude Code CLI vision-bridge tries
-  # first; ~/.local/bin holds the hermes CLI, qmd and other npm-installed
-  # tools; ~/bin is the container's legacy user-bin dir) ahead of the nix
+  # first; ~/.local/bin holds the hermes CLI and other npm-installed tools;
+  # ~/bin is the container's legacy user-bin dir) ahead of the nix
   # profile dirs (home.packages: node, python3, git, pass, ...) and the FHS
   # host paths (host Chrome, host binaries).
   pathEnv = lib.concatStringsSep ":" [
@@ -39,12 +39,6 @@ let
     ${pkgs.nodejs_24}/bin/node ${joyBrainDir}/scripts/whatsapp-poll/baileys-watch.js \
       | ${pkgs.gnugrep}/bin/grep --line-buffered -a -v -E 'SessionEntry|_sessions|currentRatchet|ephemeralKeyPair|pairingEphemeralKeyPair|noiseKey|advSecretKey|adv_secret_key|signedIdentityKey|signedPreKey|pendingPreKey|"(root|chain|base|priv)Key"|myAppStateKeyId'
   '';
-
-  # qmd is installed at activation (below) via `npm install -g --prefix
-  # ~/.local`, which lands the package at ~/.local/lib/node_modules/@tobilu/qmd
-  # and a ~/.local/bin/qmd shim. Invoking node on the package's bin directly
-  # avoids relying on the shim's `#!/usr/bin/env node` PATH lookup.
-  qmdBin = "${homeDir}/.local/lib/node_modules/@tobilu/qmd/bin/qmd";
 in
 {
   # The alps direct-install long-running services, one systemd --user unit per
@@ -54,47 +48,13 @@ in
   #   main-hermes (gateway)   -> hermes-gateway.service
   #   vision-bridge           -> hermes-vision-bridge.service
   #   baileys-watch(-log)     -> hermes-baileys-watch.service (filter inlined)
-  #   qmd                     -> hermes-qmd.service (native @tobilu/qmd, Q2a)
   #   cupsd                   -> host system CUPS (Q3a, root one-time - NOT a
   #                              per-user unit; see the PR body)
   #
   # Unit names are deliberately distinct from the podman quadlet-generated
-  # units (hermes.service / browser-proxy.service / qmd.service) so the direct
+  # units (hermes.service / browser-proxy.service) so the direct
   # units and the still-running container units can coexist until the Phase D
   # cut-over (stop container units, start direct units).
-
-  # ---------------------------------------------------------------------------
-  # qmd - native @tobilu/qmd (Q2a). Pinned to the same major line the joy-stack
-  # qmd image built at BASE_TAG=v2026.8.31. `qmd mcp --http` binds
-  # localhost:8181, matching joy-brain config.yaml's
-  # mcp_servers.qmd.url = http://localhost:8181/mcp. State lives under
-  # ~/.cache/qmd and ~/.config/qmd (index.yml points at the host joy-brain dir;
-  # migrated from the qmd-data volume in Phase C/D - not this repo's job).
-  home.activation.hermesQmdInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ${pkgs.nodejs_24}/bin/npm install --prefix "${homeDir}/.local" -g @tobilu/qmd@2.8.3 \
-      || echo "warning: could not install @tobilu/qmd (offline?) - retry later: npm install --prefix ${homeDir}/.local -g @tobilu/qmd@2.8.3" >&2
-  '';
-
-  systemd.user.services.hermes-qmd = {
-    Unit = {
-      Description = "QMD Vector Store - local semantic search MCP server";
-      After = [ "network-online.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.nodejs_24}/bin/node ${qmdBin} mcp --http";
-      Environment = [
-        "HOME=${homeDir}"
-        "PATH=${pathEnv}"
-        # node-llama-cpp keeps its native log noise off the MCP stdio channel;
-        # over the HTTP transport this only quiets the journal.
-        "LLAMA_LOG_LEVEL=error"
-        "GGML_LOG_LEVEL=error"
-      ];
-      Restart = "always";
-      RestartSec = 5;
-    };
-    Install = { WantedBy = [ "default.target" ]; };
-  };
 
   # ---------------------------------------------------------------------------
   # Gateway - the main agent process. Mirrors the container's `Exec=gateway run`
@@ -107,7 +67,6 @@ in
       After = [
         "network-online.target"
         "hermes-browser-proxy.service"
-        "hermes-qmd.service"
       ];
     };
     Service = {

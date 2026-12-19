@@ -12,7 +12,7 @@
 # else in the repo creates one.
 #
 # Deliberately NOT the alps module: modules/dev/hermes-alps-services.nix owns
-# the full-brain services (vision-bridge, baileys-watch, qmd, host CUPS) that
+# the full-brain services (vision-bridge, baileys-watch, host CUPS) that
 # only exist on the joy host. This one is the single unit the wsl curated home
 # needs, and it is imported only by hosts/wsl/configuration.nix.
 #

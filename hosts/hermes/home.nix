@@ -32,7 +32,7 @@
   hermesAgent.standaloneDeps = true;
 
   imports = [
-    # The joy-stack podman quadlets (hermes/browser-proxy/qmd containers).
+    # The joy-stack podman quadlets (hermes/browser-proxy containers).
     # Stays declared until the Phase E retirement after the direct install is
     # proven and soaked - do NOT remove here. See modules/hermes-joy-stack.nix.
     ../../modules/hermes-joy-stack.nix
@@ -52,8 +52,7 @@
     ../../modules/dev/browser-proxy-linux.nix
 
     # The direct-install long-running services (gateway, vision-bridge,
-    # baileys-watch, qmd) plus the native qmd install. See
-    # modules/dev/hermes-alps-services.nix.
+    # baileys-watch). See modules/dev/hermes-alps-services.nix.
     ../../modules/dev/hermes-alps-services.nix
 
     # Browser-automation CLI/MCP pair (chrome-devtools-axi, chrome-devtools-mcp)

@@ -726,11 +726,12 @@ instance genuinely uses - the Cua desktop driver - is registered at activation
 by `modules/dev/hermes-agent.nix` (`hermesAgent.cuaDriver`, wsl-only), which
 merges the `mcp_servers.cua-driver` entry into the seeded file.
 
-On the alps full brain the clone's own `config.yaml` declares
-`mcp_servers.qmd` -> `http://localhost:8181/mcp`, the QMD vector-store sidecar
-(see `containers/systemd/hermes/qmd.container`). That is **alps-only** and is
-not part of the wsl seed: there is no qmd backend on the wsl host, and nothing
-here half-wires one. Declaring MCP servers in Nix (the upstream module's
+On the alps full brain the MCP servers come from the clone's own
+`config.yaml`. joy-brain declares none since it dropped the qmd search
+sidecar, and nothing in this repo runs a qmd server. The pinned
+`joyBrainRev` predates that removal, so a fresh full-brain instantiation still
+seeds a `mcp_servers.qmd` entry (`http://localhost:8181/mcp`) that nothing
+serves until the pin moves. Declaring MCP servers in Nix (the upstream module's
 `mcpServers` option) is also out of scope; the browser/`chrome-devtools-axi`
 path is the CDP proxy, not an MCP server.
 
