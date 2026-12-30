@@ -52,16 +52,16 @@ in
   #                              per-user unit; see the PR body)
   #
   # Unit names are deliberately distinct from the podman quadlet-generated
-  # units (hermes.service / browser-proxy.service) so the direct
-  # units and the still-running container units can coexist until the Phase D
-  # cut-over (stop container units, start direct units).
+  # units (hermes.service / browser-proxy.service), so neither can shadow the
+  # other around the Phase D cut-over. The two must not run together:
+  # hermesAgent.directServices picks one (see hermes-agent.nix).
 
   # ---------------------------------------------------------------------------
   # Gateway - the main agent process. Mirrors the container's `Exec=gateway run`
   # (routed to `hermes gateway run`), with --external-supervisor so systemd
   # owns it and in-chat restarts/updates exit back to the unit instead of
   # spawning a detached replacement.
-  systemd.user.services.hermes-gateway = {
+  systemd.user.services.hermes-gateway = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes AI Agent Gateway";
       After = [
@@ -96,7 +96,7 @@ in
   # Claude Code CLI (~/.npm-global/bin/claude) first, falls back to the Gemini
   # API via pass (pallav/gemini.key). Pure-stdlib script; needs python3, pass
   # and (optionally) the Claude Code CLI on PATH.
-  systemd.user.services.hermes-vision-bridge = {
+  systemd.user.services.hermes-vision-bridge = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes Vision Bridge - OpenAI-compatible vision proxy :9877";
       After = [ "network-online.target" ];
@@ -118,7 +118,7 @@ in
   # (@whiskeysockets/baileys etc.) live in the joy-brain tree's gitignored
   # node_modules/ (scripts/whatsapp-poll/node_modules), which is runtime state
   # migrated from the hermes-data volume in Phase C/D, not installed here.
-  systemd.user.services.hermes-baileys-watch = {
+  systemd.user.services.hermes-baileys-watch = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes WhatsApp Watch - persistent Baileys connection";
       After = [ "network-online.target" ];

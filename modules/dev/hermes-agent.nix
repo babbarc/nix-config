@@ -58,6 +58,15 @@ in
     # powershell.exe interop). Off elsewhere - the alps host has no Windows
     # side. See README "Hermes desktop control (Cua driver)".
     cuaDriver = lib.mkEnableOption "register the Cua computer-use driver as a Hermes MCP server (wsl host only)";
+
+    # alps-only: picks which Joy the profile installs, never both. Off: the
+    # joy-stack container's quadlets (modules/hermes-joy-stack.nix). On: the
+    # hermes-* user units in hermes-alps-services.nix and browser-proxy-linux.nix.
+    # An apply starts any unit default.target wants, so units beside the container
+    # would run a second Joy with no terminal or browser fence and fight it for
+    # port 3333. Turning this on drops the quadlets but does not stop a running
+    # container: stop it before that apply.
+    directServices = lib.mkEnableOption "run Joy from the direct install's own systemd --user units instead of the joy-stack container (alps hermes host only)";
   };
 
   config = lib.mkMerge [ {
