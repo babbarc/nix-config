@@ -7,7 +7,7 @@ let
   # Pinned commit of the private joy-brain repo. Set this to a 40-char SHA to
   # pin (the activation enforces it on every run). Empty = clone HEAD and warn,
   # which keeps a fresh host working but is NOT the intended steady state.
-  joyBrainRev = "8c95745461bf7b01dbcc17659853bad62f35bd88";
+  joyBrainRev = "c05472776a387aca23893afe0044816258a7f93c";
 
   # Deep-merged into ~/.hermes/config.yaml at activation. `*` is yq's merge
   # operator (right-hand side wins), so only browser.cdp_url is forced and any

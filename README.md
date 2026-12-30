@@ -401,8 +401,8 @@ because the laptop/server hosts run no Hermes agent and no WSL interop:
 
 - `modules/dev/hermes-agent.nix` - the engine. A pinned `uv sync` of
   `github:NousResearch/hermes-agent` into `~/.local/share/hermes-agent`, with
-  the `hermes` CLI symlinked into `~/.local/bin`. Pin: tag `v1.0.7`
-  (pyproject 1.0.6, revision `364f6582025d4c9c85690e1030924699f175b02d`) - the
+  the `hermes` CLI symlinked into `~/.local/bin`. Pin: tag `v1.1.2`
+  (revision `d8778557d325ba4ad5c7da02ec9717c7e7b72e66`) - the
   same base the joy-stack container image builds from
   (`containers/systemd/hermes/hermes.container`), so both instances run one
   release. Upstream's own flake packaging (uv2nix + npm-built TUI/web) is not
@@ -700,7 +700,7 @@ the repo-tracked sets described above. On the alps full brain,
 `modules/dev/joy-brain.nix` still clones the private
 `ssh://git@alps:2222/babbarc/joy-brain.git` at activation into
 `~/.local/share/joy-brain` (pin: commit
-`8c95745461bf7b01dbcc17659853bad62f35bd88`, the `joyBrainRev` constant) and
+`c05472776a387aca23893afe0044816258a7f93c`, the `joyBrainRev` constant) and
 materializes the full `~/.hermes` from it - same posture as `~/.firstmate` in
 `modules/dev/firstmate.nix`. Its private content is never copied into this
 repo:
