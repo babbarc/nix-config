@@ -1,11 +1,12 @@
 { config, lib, pkgs, dotfilesEnv, ... }:
 let
-  # Pinned upstream release. v1.0.7 == pyproject 1.0.6 == revision
-  # 364f6582025d4c9c85690e1030924699f175b02d - the same base the joy-stack
-  # container image builds from (see containers/systemd/hermes/hermes.container
-  # and modules/hermes-joy-stack.nix). Do not bump casually: a newer base needs
-  # the same review the joy-stack DEPLOY.md describes before adoption.
-  hermesRev = "364f6582025d4c9c85690e1030924699f175b02d";
+  # Pinned upstream release: tag v1.1.2 (commit d8778557, peeled from the tag).
+  # The same base the joy-stack container image builds from (BASE_TAG v1.1.2;
+  # see containers/systemd/hermes/hermes.container and modules/hermes-joy-stack.nix),
+  # so the direct install and live Joy run one release. The Windows PC's Hermes
+  # (the wsl host) reads this pin too, so a bump moves both. Do not bump casually:
+  # a newer base needs the same review the joy-stack DEPLOY.md describes before adoption.
+  hermesRev = "d8778557d325ba4ad5c7da02ec9717c7e7b72e66";
   hermesRepo = "https://github.com/NousResearch/hermes-agent.git";
   checkout = "${config.home.homeDirectory}/.local/share/hermes-agent";
   venv = "${checkout}/venv";

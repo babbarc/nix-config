@@ -167,7 +167,7 @@ because standalone home-manager activates per-user and the joy-stack quadlets
 must land in `/home/hermes/.config/`. It vendors two quadlets
 (`containers/systemd/hermes/{hermes,browser-proxy}.container`) synced
 verbatim from the joy-stack overlay (`gitea:babbarc/joy-stack.git`) with
-`Image=` pinned to `localhost/*:v1.0.7-babbarc.1` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
+`Image=` pinned to `localhost/*:v1.1.2-babbarc.4` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
 overlay when it bumps the tag. Deliberately does NOT adopt upstream
 `nix/nixosModules.nix` (builds a different image). Named volumes, image
 build/pull, and the root-only pieces (user creation,
@@ -441,8 +441,8 @@ private clone and no SSH to `alps`. Full rationale + the curated skill subset
 worth knowing here:
 
 - Hermes is a pinned `uv sync --extra all --locked --python 3.14` of
-  `github:NousResearch/hermes-agent` at tag `v1.0.7` (revision
-  `364f6582025d4c9c85690e1030924699f175b02d`), into the writable checkout
+  `github:NousResearch/hermes-agent` at tag `v1.1.2` (revision
+  `d8778557d325ba4ad5c7da02ec9717c7e7b72e66`), into the writable checkout
   `~/.local/share/hermes-agent`. The checkout MUST be writable: uv's setuptools
   editable build writes `hermes_agent.egg-info` into the project tree, so a
   read-only nix-store source fails ("could not create 'hermes_agent.egg-info':
@@ -460,7 +460,7 @@ worth knowing here:
   and real `skills/` + `plugins/` dirs. It also removes any stale clone-pointing
   dir symlink left by an older generation. The private clone now lives only on
   the alps full brain (`modules/dev/joy-brain.nix`, `joyBrainRev` pin
-  `8c95745461bf7b01dbcc17659853bad62f35bd88`; empty degrades to clone HEAD + warn),
+  `c05472776a387aca23893afe0044816258a7f93c`; empty degrades to clone HEAD + warn),
   which the wsl host does not import.
 - The curated instance runs a purpose-built, AXI-shaped skill set vendored in
   this repo at
@@ -517,8 +517,7 @@ worth knowing here:
 - The wsl seed declares no MCP servers; `modules/dev/hermes-agent.nix` adds
   the one it uses (`cua-driver`) itself. The alps full brain takes its MCP
   servers from joy-brain's own `config.yaml`, which declares none since
-  joy-brain dropped qmd; the pinned `joyBrainRev` predates that and still
-  seeds a `mcp_servers.qmd` entry that nothing here serves. See README "MCP
+  joy-brain dropped qmd. See README "MCP
   servers".
 - `HERMES_HOME` is `home.sessionVariables`, so it reaches interactive shells
   only (same gap firstmate.nix documents). The gateway is now a declared unit

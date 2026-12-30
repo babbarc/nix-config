@@ -401,8 +401,8 @@ because the laptop/server hosts run no Hermes agent and no WSL interop:
 
 - `modules/dev/hermes-agent.nix` - the engine. A pinned `uv sync` of
   `github:NousResearch/hermes-agent` into `~/.local/share/hermes-agent`, with
-  the `hermes` CLI symlinked into `~/.local/bin`. Pin: tag `v1.0.7`
-  (pyproject 1.0.6, revision `364f6582025d4c9c85690e1030924699f175b02d`) - the
+  the `hermes` CLI symlinked into `~/.local/bin`. Pin: tag `v1.1.2`
+  (revision `d8778557d325ba4ad5c7da02ec9717c7e7b72e66`) - the
   same base the joy-stack container image builds from
   (`containers/systemd/hermes/hermes.container`), so both instances run one
   release. Upstream's own flake packaging (uv2nix + npm-built TUI/web) is not
@@ -700,7 +700,7 @@ the repo-tracked sets described above. On the alps full brain,
 `modules/dev/joy-brain.nix` still clones the private
 `ssh://git@alps:2222/babbarc/joy-brain.git` at activation into
 `~/.local/share/joy-brain` (pin: commit
-`8c95745461bf7b01dbcc17659853bad62f35bd88`, the `joyBrainRev` constant) and
+`c05472776a387aca23893afe0044816258a7f93c`, the `joyBrainRev` constant) and
 materializes the full `~/.hermes` from it - same posture as `~/.firstmate` in
 `modules/dev/firstmate.nix`. Its private content is never copied into this
 repo:
@@ -728,12 +728,9 @@ merges the `mcp_servers.cua-driver` entry into the seeded file.
 
 On the alps full brain the MCP servers come from the clone's own
 `config.yaml`. joy-brain declares none since it dropped the qmd search
-sidecar, and nothing in this repo runs a qmd server. The pinned
-`joyBrainRev` predates that removal, so a fresh full-brain instantiation still
-seeds a `mcp_servers.qmd` entry (`http://localhost:8181/mcp`) that nothing
-serves until the pin moves. Declaring MCP servers in Nix (the upstream module's
-`mcpServers` option) is also out of scope; the browser/`chrome-devtools-axi`
-path is the CDP proxy, not an MCP server.
+sidecar, and nothing in this repo runs a qmd server. Declaring MCP servers in
+Nix (the upstream module's `mcpServers` option) is also out of scope; the
+browser/`chrome-devtools-axi` path is the CDP proxy, not an MCP server.
 
 ## Deploying to a new machine
 

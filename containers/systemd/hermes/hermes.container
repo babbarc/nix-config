@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/hermes.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 19b4629) which is the
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit 9fb9a3a) which is the
 # source of truth for the joy hermes-agent stack. Materialized for the
 # `hermes` user via modules/hermes-joy-stack.nix (see that file's header for
 # the full rationale). Re-sync from the overlay — never edit here — when the
@@ -19,8 +19,8 @@ After=network-online.target podman.socket
 [Container]
 # Built locally on the host until cut-over (see build.sh / DEPLOY.md).
 # Once pushed to the registry, use:
-#   Image=alps:5000/hermes:v1.0.7-babbarc.1
-Image=localhost/hermes:v1.0.7-babbarc.1
+#   Image=alps:5000/hermes:v1.1.2-babbarc.4
+Image=localhost/hermes:v1.1.2-babbarc.4
 ContainerName=hermes
 
 # Start the container's init system (s6-overlay) as internal root (0:0)
@@ -53,6 +53,13 @@ Environment=DOCKER_HOST=unix:///run/podman/podman.sock
 # NOTE: The 'U' flag is intentionally removed here to prevent Podman from chowning the directory to root on boot.
 Volume=hermes-data:/opt/data:Z
 
+# The two key files Hermes replaces often, each pinned as its own mount. The
+# terminal fence hides a key by mounting over it, and a mount over a file is
+# dropped when the file is replaced by rename: a command already running would
+# read the new one. A pinned file is rewritten in place instead.
+Mount=type=volume,source=hermes-data,destination=/opt/data/.env,subpath=.env
+Mount=type=volume,source=hermes-data,destination=/opt/data/auth.json,subpath=auth.json
+
 # Host networking — binds directly to the host interface.
 Network=host
 
@@ -68,6 +75,10 @@ Environment=CHROME_DEVTOOLS_AXI_BROWSER_URL=http://localhost:3333
 # browser_harness prefixes the title of the tab it drives with a horse emoji
 # (BH_TAB_MARKER), which is document.title to every script on that page. Off.
 Environment=BH_TAB_MARKER=0
+
+# browser_exec scripts run fenced off from Joy's files, keys and the network
+# (browser-fence). Only this file can turn that off, by uncommenting:
+# Environment=BROWSER_FENCE=0
 
 # Pass the standard launch command (s6-overlay handles the rest natively)
 Exec=gateway run
