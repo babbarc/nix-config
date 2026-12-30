@@ -208,10 +208,10 @@
         modules = [ ./hosts/hermes/home.nix ];
       };
 
-      # Run by `nix flake check`: the hermes profile must not start the direct
-      # install's units while it still ships the container quadlet, or an apply
-      # runs a second, unfenced Joy beside the container. The four units must
-      # still come back with the switch, so the direct install stays usable.
+      # Run by `nix flake check`: the hermes profile must never ship the container
+      # quadlets and the direct install's units together, or an apply runs a
+      # second, unfenced Joy beside the container. hermesAgent.directServices must
+      # swap one for the other, so the direct install stays usable.
       checks.${system}.hermes-one-joy =
         let
           inherit (self.homeConfigurations) hermes;
@@ -224,7 +224,12 @@
             echo "the hermes profile ships Joy's container and also starts: $units" >&2
             exit 1
           fi
-          wants=$(cd ${direct.config.home-files}/.config/systemd/user/default.target.wants && echo *)
+          cfg=${direct.config.home-files}/.config
+          if [ -e "$cfg/containers/systemd/hermes.container" ] || [ -e "$cfg/containers/systemd/browser-proxy.container" ]; then
+            echo "with hermesAgent.directServices on, the hermes profile still ships Joy's container" >&2
+            exit 1
+          fi
+          wants=$(cd "$cfg/systemd/user/default.target.wants" && echo *)
           want="hermes-baileys-watch.service hermes-browser-proxy.service hermes-gateway.service hermes-vision-bridge.service"
           if [ "$wants" != "$want" ]; then
             echo "with hermesAgent.directServices on, login starts: $wants" >&2

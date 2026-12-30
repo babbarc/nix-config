@@ -52,9 +52,9 @@ in
   #                              per-user unit; see the PR body)
   #
   # Unit names are deliberately distinct from the podman quadlet-generated
-  # units (hermes.service / browser-proxy.service), so one profile can declare
-  # both. They must not run together: every unit here is off until the Phase D
-  # cut-over turns on hermesAgent.directServices (see hermes-agent.nix).
+  # units (hermes.service / browser-proxy.service), so neither can shadow the
+  # other around the Phase D cut-over. The two must not run together:
+  # hermesAgent.directServices picks one (see hermes-agent.nix).
 
   # ---------------------------------------------------------------------------
   # Gateway - the main agent process. Mirrors the container's `Exec=gateway run`

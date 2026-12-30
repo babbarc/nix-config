@@ -192,16 +192,18 @@ CLI/MCP pair the joy-stack container image bakes
 `modules/dev/agent-cli-tools.nix`'s `axiSuiteInstall` but kept as its own
 module since the hermes profile imports no shared `modules/dev` list;
 `CHROME_DEVTOOLS_AXI_BROWSER_URL` is set alongside `BROWSER_CDP_URL` on the
-gateway unit in `hermes-alps-services.nix`). Both paths stay declared
-until the captain's Phase C/D cut-over, but only the container runs: all four
-direct units are gated by `hermesAgent.directServices` (off by default), since
-an apply that started them would run a second Joy, with no terminal or browser
-fence, beside the container and fight it for port 3333. `nix flake check` fails
-if the profile ships both. Turning the option on does not stop the container.
+gateway unit in `hermes-alps-services.nix`). The profile installs one Joy,
+never both: `hermesAgent.directServices` is off until the captain's Phase C/D
+cut-over and ships the quadlets; on, it ships the four direct units instead.
+Both together would run a second Joy, with no terminal or browser fence, beside
+the container and fight it for port 3333, so `nix flake check` fails on that.
+Turning it on drops the quadlets but does not stop a running container: stop it
+first. To roll back, turn it off, apply and start the container again.
 The direct units are deliberately named `hermes-*` to avoid colliding with the
 podman quadlet-generated `hermes.service`/`browser-proxy.service`.
 See the scoping report (firstmate data dir) for the full design; do NOT
-retire the quadlets (Phase E) until the direct install is proven.
+retire the quadlets (Phase E, removing the module) until the direct install is
+proven.
 
 ## agenix bootstrap identity
 

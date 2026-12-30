@@ -6,12 +6,12 @@
   # .gnupg, fish config) that this repo must not rewrite or collide with. The
   # profile manages the joy-stack deployment declaration and - since Phase B of
   # the direct-install migration - the direct-install modules that will replace
-  # the container/quadlet path at cut-over (Phase D). Both paths are declared
-  # side by side until then: the quadlet drop (hermes-joy-stack.nix) keeps the
-  # running container stack declared, and the direct modules below install the
-  # new shape with its services off (hermesAgent.directServices, see
-  # modules/dev/hermes-agent.nix). See the scoping report section 2.6 for the
-  # phasing.
+  # the container/quadlet path at cut-over (Phase D). Both paths are imported
+  # side by side until Phase E, and hermesAgent.directServices picks which one
+  # runs: off, the quadlet drop (hermes-joy-stack.nix) keeps the running
+  # container stack declared and the direct modules below install everything but
+  # their services. See modules/dev/hermes-agent.nix for the option and the
+  # scoping report section 2.6 for the phasing.
   #
   # `hermes` is a fixed system account (uid 1003, gid 1004), not a per-machine
   # value, so username/homeDirectory are hardcoded rather than read from

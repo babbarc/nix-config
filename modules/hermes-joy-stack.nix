@@ -1,4 +1,4 @@
-{ ... }:
+{ config, lib, ... }:
 {
   # The `joy` hermes-agent stack, declared as config-as-code for the separate
   # `hermes` system user (uid 1003, gid 1004, home /home/hermes) that runs it
@@ -41,8 +41,13 @@
   #     `loginctl show-user hermes` -> Linger=yes; `getfacl /mnt/nebula` ->
   #     `user:hermes:rwx` present). The PR that introduced this module lists
   #     the exact one-time root commands for a fresh host.
-  xdg.configFile."containers/systemd/hermes.container".source =
-    ../containers/systemd/hermes/hermes.container;
-  xdg.configFile."containers/systemd/browser-proxy.container".source =
-    ../containers/systemd/hermes/browser-proxy.container;
+  #
+  # Shipped only while hermesAgent.directServices is off: podman starts both at
+  # login, so beside the direct units they would be a second Joy.
+  xdg.configFile."containers/systemd/hermes.container" = lib.mkIf (!config.hermesAgent.directServices) {
+    source = ../containers/systemd/hermes/hermes.container;
+  };
+  xdg.configFile."containers/systemd/browser-proxy.container" = lib.mkIf (!config.hermesAgent.directServices) {
+    source = ../containers/systemd/hermes/browser-proxy.container;
+  };
 }
