@@ -208,6 +208,31 @@
         modules = [ ./hosts/hermes/home.nix ];
       };
 
+      # Run by `nix flake check`: the hermes profile must not start the direct
+      # install's units while it still ships the container quadlet, or an apply
+      # runs a second, unfenced Joy beside the container. The four units must
+      # still come back with the switch, so the direct install stays usable.
+      checks.${system}.hermes-one-joy =
+        let
+          inherit (self.homeConfigurations) hermes;
+          direct = hermes.extendModules { modules = [ { hermesAgent.directServices = true; } ]; };
+        in
+        pkgs.runCommand "hermes-one-joy" { } ''
+          cfg=${hermes.config.home-files}/.config
+          units=$(find -L "$cfg/systemd/user" -name 'hermes-*.service' -printf '%P ')
+          if [ -e "$cfg/containers/systemd/hermes.container" ] && [ -n "$units" ]; then
+            echo "the hermes profile ships Joy's container and also starts: $units" >&2
+            exit 1
+          fi
+          wants=$(cd ${direct.config.home-files}/.config/systemd/user/default.target.wants && echo *)
+          want="hermes-baileys-watch.service hermes-browser-proxy.service hermes-gateway.service hermes-vision-bridge.service"
+          if [ "$wants" != "$want" ]; then
+            echo "with hermesAgent.directServices on, login starts: $wants" >&2
+            exit 1
+          fi
+          touch $out
+        '';
+
       # NixOS-WSL host on the Windows machine. home-manager is wired in as a
       # NixOS module (rather than standalone, as the Arch host above uses)
       # because this output is itself a NixOS system - see hosts/wsl/configuration.nix's

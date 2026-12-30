@@ -34,7 +34,7 @@ in
   # Deliberately NOT in modules/dev/default.nix: it only makes sense on the
   # alps hermes host (a Linux host with Google Chrome installed), so it is
   # imported explicitly by hosts/hermes/home.nix.
-  systemd.user.services.hermes-browser-proxy = {
+  systemd.user.services.hermes-browser-proxy = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes Browser Proxy (host Chrome) - lazy CDP on port 3333";
       After = [ "network-online.target" ];
