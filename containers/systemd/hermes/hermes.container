@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/hermes.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 9fb9a3a) which is the
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit f7313de) which is the
 # source of truth for the joy hermes-agent stack. Materialized for the
 # `hermes` user via modules/hermes-joy-stack.nix (see that file's header for
 # the full rationale). Re-sync from the overlay — never edit here — when the
@@ -19,8 +19,8 @@ After=network-online.target podman.socket
 [Container]
 # Built locally on the host until cut-over (see build.sh / DEPLOY.md).
 # Once pushed to the registry, use:
-#   Image=alps:5000/hermes:v1.1.2-babbarc.4
-Image=localhost/hermes:v1.1.2-babbarc.4
+#   Image=alps:5000/hermes:v1.1.2-babbarc.6
+Image=localhost/hermes:v1.1.2-babbarc.6
 ContainerName=hermes
 
 # Start the container's init system (s6-overlay) as internal root (0:0)
