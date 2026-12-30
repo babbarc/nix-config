@@ -517,8 +517,7 @@ worth knowing here:
 - The wsl seed declares no MCP servers; `modules/dev/hermes-agent.nix` adds
   the one it uses (`cua-driver`) itself. The alps full brain takes its MCP
   servers from joy-brain's own `config.yaml`, which declares none since
-  joy-brain dropped qmd; the pinned `joyBrainRev` declares `mcp_servers: {}`,
-  so a fresh direct install seeds no qmd entry. See README "MCP
+  joy-brain dropped qmd. See README "MCP
   servers".
 - `HERMES_HOME` is `home.sessionVariables`, so it reaches interactive shells
   only (same gap firstmate.nix documents). The gateway is now a declared unit

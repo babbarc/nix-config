@@ -728,12 +728,9 @@ merges the `mcp_servers.cua-driver` entry into the seeded file.
 
 On the alps full brain the MCP servers come from the clone's own
 `config.yaml`. joy-brain declares none since it dropped the qmd search
-sidecar, and nothing in this repo runs a qmd server. The pinned
-`joyBrainRev` predates that removal, so a fresh full-brain instantiation still
-seeds a `mcp_servers.qmd` entry (`http://localhost:8181/mcp`) that nothing
-serves until the pin moves. Declaring MCP servers in Nix (the upstream module's
-`mcpServers` option) is also out of scope; the browser/`chrome-devtools-axi`
-path is the CDP proxy, not an MCP server.
+sidecar, and nothing in this repo runs a qmd server. Declaring MCP servers in
+Nix (the upstream module's `mcpServers` option) is also out of scope; the
+browser/`chrome-devtools-axi` path is the CDP proxy, not an MCP server.
 
 ## Deploying to a new machine
 
