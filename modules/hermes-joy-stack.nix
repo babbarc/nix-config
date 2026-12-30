@@ -20,7 +20,7 @@
   # Source of truth for the quadlets and the pinned image tags is the
   # joy-stack deployment overlay (Gitea gitea:babbarc/joy-stack.git). The
   # two files under containers/systemd/hermes/ are synced verbatim from it
-  # (commit 9fb9a3a) apart from a vendoring header. This deliberately does
+  # (commit f7313de) apart from a vendoring header. This deliberately does
   # NOT adopt the upstream hermes-agent repo's nix/nixosModules.nix /
   # services.hermes-agent: that module builds an ubuntu:24.04 + /nix/store
   # image, not the fleet's forked OCI image, so it does not fit. Vendor the
