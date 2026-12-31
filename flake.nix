@@ -208,35 +208,85 @@
         modules = [ ./hosts/hermes/home.nix ];
       };
 
-      # Run by `nix flake check`: the hermes profile must never ship the container
-      # quadlets and the direct install's units together, or an apply runs a
-      # second, unfenced Joy beside the container. hermesAgent.directServices must
-      # swap one for the other, so the direct install stays usable.
-      checks.${system}.hermes-one-joy =
-        let
-          inherit (self.homeConfigurations) hermes;
-          direct = hermes.extendModules { modules = [ { hermesAgent.directServices = true; } ]; };
-        in
-        pkgs.runCommand "hermes-one-joy" { } ''
-          cfg=${hermes.config.home-files}/.config
-          units=$(find -L "$cfg/systemd/user" -name 'hermes-*.service' -printf '%P ')
-          if [ -e "$cfg/containers/systemd/hermes.container" ] && [ -n "$units" ]; then
-            echo "the hermes profile ships Joy's container and also starts: $units" >&2
-            exit 1
-          fi
-          cfg=${direct.config.home-files}/.config
-          if [ -e "$cfg/containers/systemd/hermes.container" ] || [ -e "$cfg/containers/systemd/browser-proxy.container" ]; then
-            echo "with hermesAgent.directServices on, the hermes profile still ships Joy's container" >&2
-            exit 1
-          fi
-          wants=$(cd "$cfg/systemd/user/default.target.wants" && echo *)
-          want="hermes-baileys-watch.service hermes-browser-proxy.service hermes-gateway.service hermes-vision-bridge.service"
-          if [ "$wants" != "$want" ]; then
-            echo "with hermesAgent.directServices on, login starts: $wants" >&2
-            exit 1
-          fi
-          touch $out
-        '';
+      checks.${system} = {
+        # Run by `nix flake check`: the hermes profile must never ship the container
+        # quadlets and the direct install's units together, or an apply runs a
+        # second, unfenced Joy beside the container. hermesAgent.directServices must
+        # swap one for the other, so the direct install stays usable.
+        hermes-one-joy =
+          let
+            inherit (self.homeConfigurations) hermes;
+            direct = hermes.extendModules { modules = [ { hermesAgent.directServices = true; } ]; };
+          in
+          pkgs.runCommand "hermes-one-joy" { } ''
+            cfg=${hermes.config.home-files}/.config
+            units=$(find -L "$cfg/systemd/user" -name 'hermes-*.service' -printf '%P ')
+            if [ -e "$cfg/containers/systemd/hermes.container" ] && [ -n "$units" ]; then
+              echo "the hermes profile ships Joy's container and also starts: $units" >&2
+              exit 1
+            fi
+            cfg=${direct.config.home-files}/.config
+            if [ -e "$cfg/containers/systemd/hermes.container" ] || [ -e "$cfg/containers/systemd/browser-proxy.container" ]; then
+              echo "with hermesAgent.directServices on, the hermes profile still ships Joy's container" >&2
+              exit 1
+            fi
+            wants=$(cd "$cfg/systemd/user/default.target.wants" && echo *)
+            want="hermes-baileys-watch.service hermes-browser-proxy.service hermes-gateway.service hermes-vision-bridge.service"
+            if [ "$wants" != "$want" ]; then
+              echo "with hermesAgent.directServices on, login starts: $wants" >&2
+              exit 1
+            fi
+            touch $out
+          '';
+
+        # Run by `nix flake check`: the server profile's firstmateClone step must
+        # stay silent on both deliberate ~/firstmate layouts, only warn on any
+        # other, and clone the fork when there is no clone. It runs under the
+        # shell options home-manager activates with, where one unguarded lookup
+        # of a missing remote would abort the whole switch.
+        firstmate-clone-layouts =
+          let
+            inherit (self.homeConfigurations.server.config) home;
+            step = pkgs.writeText "firstmate-clone-step" (builtins.replaceStrings
+              [ home.homeDirectory ] [ "$HOME" ] home.activation.firstmateClone.data);
+          in
+          pkgs.runCommand "firstmate-clone-layouts" { nativeBuildInputs = [ pkgs.git ]; } ''
+            fork=https://github.com/babbarc/firstmate
+            upstream=https://github.com/kunchenguid/firstmate
+            expect() { # <output pattern> <origin> <fork>, an empty URL: no such remote
+              export HOME=$(mktemp -d)
+              git init -q "$HOME/firstmate"
+              [ -z "$2" ] || git -C "$HOME/firstmate" remote add origin "$2"
+              [ -z "$3" ] || git -C "$HOME/firstmate" remote add fork "$3"
+              check "$1" "origin '$2', fork '$3'"
+            }
+            warns() { # <origin> <fork>: the warning names both, and both accepted layouts
+              expect "warning: *origin '$1' and fork '$2' - leaving it untouched (expected origin $fork, or origin $upstream with $fork as the remote 'fork')" "$1" "$2"
+            }
+            check() { # <output pattern> <layout>
+              if ! said=$(DRY_RUN_CMD=echo bash -eu -o pipefail ${step} 2>&1); then
+                echo "firstmateClone fails the switch with $2: $said" >&2
+                exit 1
+              fi
+              if [[ "$said" != $1 ]]; then
+                echo "firstmateClone with $2 printed: $said" >&2
+                exit 1
+              fi
+            }
+            expect "" "$fork.git" ""
+            expect "" "$fork/" ""
+            expect "" "$upstream.git" "$fork.git"
+            warns "$upstream" ""
+            warns "$upstream" https://github.com/someone/else
+            warns https://github.com/someone/else ""
+            warns https://github.com/someone/else "$fork"
+            warns "" "$fork"
+            warns "" ""
+            export HOME=$(mktemp -d)
+            check "*git clone $fork.git $HOME/firstmate" "no ~/firstmate"
+            touch $out
+          '';
+      };
 
       # NixOS-WSL host on the Windows machine. home-manager is wired in as a
       # NixOS module (rather than standalone, as the Arch host above uses)
