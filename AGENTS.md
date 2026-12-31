@@ -167,7 +167,7 @@ because standalone home-manager activates per-user and the joy-stack quadlets
 must land in `/home/hermes/.config/`. It vendors two quadlets
 (`containers/systemd/hermes/{hermes,browser-proxy}.container`) synced
 verbatim from the joy-stack overlay (`gitea:babbarc/joy-stack.git`) with
-`Image=` pinned to `localhost/*:v1.1.2-babbarc.8` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
+`Image=` pinned to `localhost/*:v1.1.2-babbarc.9` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
 overlay when it bumps the tag. Deliberately does NOT adopt upstream
 `nix/nixosModules.nix` (builds a different image). Named volumes, image
 build/pull, and the root-only pieces (user creation,
