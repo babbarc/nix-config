@@ -45,6 +45,9 @@ case "$STORE_BIN" in
   *) STORE_BIN="" ;;
 esac
 
+FM_FORK_URL="https://github.com/babbarc/firstmate.git"
+FM_UPSTREAM_URL="https://github.com/kunchenguid/firstmate.git"
+
 FAILED=0
 CASE=""
 TBIN=""
@@ -108,7 +111,8 @@ case "$args" in
   *"rev-parse --short HEAD") echo "deadbeef" ;;
   *"rev-parse --abbrev-ref --symbolic-full-name @{u}") echo "origin/master" ;;
   *"rev-list --count"*) echo 0 ;;
-  *"remote get-url origin") echo "https://github.com/babbarc/firstmate.git" ;;
+  *"remote get-url origin") [ -n "$SHIM_FM_ORIGIN" ] || exit 2; echo "$SHIM_FM_ORIGIN" ;;
+  *"remote get-url fork") [ -n "$SHIM_FM_FORK" ] || exit 2; echo "$SHIM_FM_FORK" ;;
   *"status --porcelain"*) : ;;
 esac
 exit 0
@@ -215,6 +219,7 @@ start_case() {
   export SHIM_LOG
   export SETUP_ENV_FILE="$CASE_DIR/dotfiles-env"
   export SETUP_OS_ID=nixos
+  export SHIM_FM_ORIGIN="$FM_FORK_URL" SHIM_FM_FORK=""
   export PATH="$TBIN:$BASE_PATH"
 
   # The checkout the script runs from is a throwaway copy of this worktree -
@@ -600,6 +605,38 @@ case_verify_pi() {
   fi
 }
 
+# verify_firstmate <name> <origin> <fork> <pass|fix>: run the update lifecycle
+# against a ~/firstmate with these two remotes (empty: the remote does not
+# exist) and assert the readiness report passes it, or fails it with exactly
+# this git command as the fix.
+verify_firstmate() {
+  local name="$1" origin="$2" fork="$3" expect="$4"
+  start_case "verify-firstmate-$name"
+  write_env_file server
+  export SHIM_FM_ORIGIN="$origin" SHIM_FM_FORK="$fork"
+  run_setup update --role server --skip-runtime
+  assert_rc 0
+  if [ "$expect" = pass ]; then
+    assert_out_has "PASS  firstmate:"
+    assert_out_lacks "FAIL  firstmate:"
+  else
+    assert_out_has "FAIL  firstmate:"
+    assert_out_has "(fix: git -C $HOME/firstmate remote $expect)"
+  fi
+}
+
+case_verify_firstmate() {
+  local other="https://github.com/someone/else.git"
+  verify_firstmate fork-origin "$FM_FORK_URL" "" pass
+  verify_firstmate upstream-origin "$FM_UPSTREAM_URL" "$FM_FORK_URL" pass
+  verify_firstmate upstream-without-fork "$FM_UPSTREAM_URL" "" "add fork $FM_FORK_URL"
+  verify_firstmate upstream-wrong-fork "$FM_UPSTREAM_URL" "$other" "set-url fork $FM_FORK_URL"
+  verify_firstmate other-origin "$other" "" "set-url origin $FM_FORK_URL"
+  verify_firstmate other-origin-with-fork "$other" "$FM_FORK_URL" "set-url origin $FM_UPSTREAM_URL"
+  verify_firstmate no-origin "" "" "add origin $FM_FORK_URL"
+  verify_firstmate no-origin-with-fork "" "$FM_FORK_URL" "add origin $FM_UPSTREAM_URL"
+}
+
 printf 'setup.sh shim test - sandbox: %s\n' "$ROOT"
 case_update_wsl
 case_update_wsl_dry_run
@@ -608,10 +645,11 @@ case_update_hermes
 case_install_wsl
 case_install_hermes
 case_verify_pi
+case_verify_firstmate
 
 printf '\n'
 if [ "$FAILED" -eq 0 ]; then
-  echo "shim test: PASS (11 cases, nothing fetched/built/activated)"
+  echo "shim test: PASS (19 cases, nothing fetched/built/activated)"
   exit 0
 fi
 echo "shim test: FAIL ($FAILED assertion(s) failed)" >&2

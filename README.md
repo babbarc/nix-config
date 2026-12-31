@@ -156,7 +156,8 @@ that profile must not touch the hermes user's hand-managed dotfiles.
 
 Both lifecycles end with the same readiness report: checkout HEAD vs its
 upstream, `pi` resolving into `~/.pi/agent/install/` rather than the nix
-store, `~/firstmate` remote, `hermes --version` and its venv path, the
+store, `~/firstmate` remotes (origin on the babbarc fork, or on upstream with
+that fork as the `fork` remote), `hermes --version` and its venv path, the
 curated skills and plugins, the host's Hermes user units, `gh auth status`,
 `gpg` secret keys, `~/.password-store`, and the per-role env keys. Every
 line is PASS/FAIL/SKIP and each FAIL names the one command that fixes it.

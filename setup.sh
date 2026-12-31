@@ -727,14 +727,35 @@ verify_readiness() {
     elif [ "$HAS_GIT" -eq 0 ]; then
       vpass "firstmate: $fm/.git present (git not on PATH - remote not checked)"
     else
+      # Two layouts are deliberate: origin on the babbarc fork (what a fresh
+      # install clones), or origin on upstream with that fork as the remote
+      # `fork`. fm-update.sh advances main from origin, so once `fork` is in
+      # place no fix may point origin at the fork. firstmateClone in
+      # modules/dev/firstmate.nix accepts the same two - keep them in lockstep.
+      local fm_fork="" fm_want="babbarc/firstmate"
       fm_remote="$(git -C "$fm" remote get-url origin 2>/dev/null || true)"
+      fm_fork="$(git -C "$fm" remote get-url fork 2>/dev/null || true)"
+      case "$fm_fork" in
+        *babbarc/firstmate*) fm_want="kunchenguid/firstmate" ;;
+      esac
       case "$fm_remote" in
         *babbarc/firstmate*) vpass "firstmate: $fm (origin $fm_remote)" ;;
+        *kunchenguid/firstmate*)
+          case "$fm_fork" in
+            *babbarc/firstmate*) vpass "firstmate: $fm (origin $fm_remote, fork $fm_fork)" ;;
+            '')
+              vfail "firstmate: origin is upstream $fm_remote but there is no 'fork' remote (fix: git -C $fm remote add fork https://github.com/babbarc/firstmate.git)"
+              ;;
+            *)
+              vfail "firstmate: 'fork' is $fm_fork, expected babbarc/firstmate (fix: git -C $fm remote set-url fork https://github.com/babbarc/firstmate.git)"
+              ;;
+          esac
+          ;;
         '')
-          vfail "firstmate: $fm/.git has no origin (fix: git -C $fm remote add origin https://github.com/babbarc/firstmate.git)"
+          vfail "firstmate: $fm/.git has no origin (fix: git -C $fm remote add origin https://github.com/$fm_want.git)"
           ;;
         *)
-          vfail "firstmate: origin is $fm_remote, expected babbarc/firstmate (fix: git -C $fm remote set-url origin https://github.com/babbarc/firstmate.git)"
+          vfail "firstmate: origin is $fm_remote, expected $fm_want (fix: git -C $fm remote set-url origin https://github.com/$fm_want.git)"
           ;;
       esac
     fi
