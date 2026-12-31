@@ -260,6 +260,9 @@
               [ -z "$3" ] || git -C "$HOME/firstmate" remote add fork "$3"
               check "$1" "origin '$2', fork '$3'"
             }
+            warns() { # <origin> <fork>: the warning names both, and both accepted layouts
+              expect "warning: *origin '$1' and fork '$2' - leaving it untouched (expected origin $fork, or origin $upstream with $fork as the remote 'fork')" "$1" "$2"
+            }
             check() { # <output pattern> <layout>
               if ! said=$(DRY_RUN_CMD=echo bash -eu -o pipefail ${step} 2>&1); then
                 echo "firstmateClone fails the switch with $2: $said" >&2
@@ -273,10 +276,12 @@
             expect "" "$fork.git" ""
             expect "" "$fork/" ""
             expect "" "$upstream.git" "$fork.git"
-            expect "warning: *'fork' remote*" "$upstream.git" ""
-            expect "warning: *'fork' remote*" "$upstream.git" https://github.com/someone/else.git
-            expect "warning: *someone/else*" https://github.com/someone/else.git "$fork.git"
-            expect "warning: *no remote.origin.url*" "" ""
+            warns "$upstream" ""
+            warns "$upstream" https://github.com/someone/else
+            warns https://github.com/someone/else ""
+            warns https://github.com/someone/else "$fork"
+            warns "" "$fork"
+            warns "" ""
             export HOME=$(mktemp -d)
             check "*git clone $fork.git $HOME/firstmate" "no ~/firstmate"
             touch $out

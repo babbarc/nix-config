@@ -64,15 +64,11 @@
       $DRY_RUN_CMD ${pkgs.git}/bin/git clone "$firstmate_url" "$firstmate_dir" \
         || echo "warning: could not clone firstmate into $firstmate_dir (offline?) - retry later with: git clone $firstmate_url $firstmate_dir" >&2
     else
-      firstmate_remote="$(firstmate_remote_url origin)"
-      if [ -z "$firstmate_remote" ]; then
-        echo "warning: $firstmate_dir exists but has no remote.origin.url - leaving it untouched (expected $firstmate_url)" >&2
-      elif [ "$firstmate_remote" = "$firstmate_upstream" ]; then
-        if [ "$(firstmate_remote_url fork)" != "$firstmate_expected" ]; then
-          echo "warning: $firstmate_dir is a clone of upstream without $firstmate_url as its 'fork' remote - leaving it untouched" >&2
-        fi
-      elif [ "$firstmate_remote" != "$firstmate_expected" ]; then
-        echo "warning: $firstmate_dir is a clone of '$firstmate_remote', not $firstmate_url - leaving it untouched" >&2
+      firstmate_origin="$(firstmate_remote_url origin)"
+      firstmate_fork="$(firstmate_remote_url fork)"
+      if [ "$firstmate_origin" != "$firstmate_expected" ] \
+        && [ "$firstmate_origin $firstmate_fork" != "$firstmate_upstream $firstmate_expected" ]; then
+        echo "warning: $firstmate_dir has origin '$firstmate_origin' and fork '$firstmate_fork' - leaving it untouched (expected origin $firstmate_expected, or origin $firstmate_upstream with $firstmate_expected as the remote 'fork')" >&2
       fi
     fi
   '';
