@@ -389,8 +389,8 @@ set_role_plan() {
       ;;
     hermes)
       # Standalone home-manager activated by the home-manager CLI itself - no
-      # ./result profile step. `-b hm-bak` is required on the first activation
-      # because the joy-stack .container files already exist as plain files.
+      # ./result profile step. `-b hm-bak` backs up any plain file the profile
+      # would replace.
       # The environment-section guard already refused any invoking user other
       # than HERMES_PROFILE_USER, so this always applies /home/hermes as its
       # own account.

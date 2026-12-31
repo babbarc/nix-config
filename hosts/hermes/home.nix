@@ -4,14 +4,12 @@
   # host (alps). Intentionally MINIMAL in what it rewrites: this user already
   # has a live home directory full of real, hand-managed dotfiles (pass, .ssh,
   # .gnupg, fish config) that this repo must not rewrite or collide with. The
-  # profile manages the joy-stack deployment declaration and - since Phase B of
-  # the direct-install migration - the direct-install modules that will replace
-  # the container/quadlet path at cut-over (Phase D). Both paths are imported
-  # side by side until Phase E, and hermesAgent.directServices picks which one
-  # runs: off, the quadlet drop (hermes-joy-stack.nix) keeps the running
-  # container stack declared and the direct modules below install everything but
-  # their services. See modules/dev/hermes-agent.nix for the option and the
-  # scoping report section 2.6 for the phasing.
+  # profile manages only the direct-install modules that will replace the
+  # joy-stack container at cut-over (Phase D). The container's own files are
+  # joy-stack's and are not declared here. While hermesAgent.directServices is
+  # off, these modules install everything but their services. See
+  # modules/dev/hermes-agent.nix for the option and the scoping report section
+  # 2.6 for the phasing.
   #
   # `hermes` is a fixed system account (uid 1003, gid 1004), not a per-machine
   # value, so username/homeDirectory are hardcoded rather than read from
@@ -33,11 +31,6 @@
   hermesAgent.standaloneDeps = true;
 
   imports = [
-    # The joy-stack podman quadlets (hermes/browser-proxy containers).
-    # Stays declared until the Phase E retirement after the direct install is
-    # proven and soaked - do NOT remove here. See modules/hermes-joy-stack.nix.
-    ../../modules/hermes-joy-stack.nix
-
     # Direct-install engine: the pinned uv sync of upstream hermes-agent into
     # ~/.local/share/hermes-agent (same hermesRev as the container base), with
     # standaloneDeps so it declares git/ripgrep/nodejs/python3/etc. itself.

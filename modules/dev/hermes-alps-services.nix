@@ -54,7 +54,9 @@ in
   # Unit names are deliberately distinct from the podman quadlet-generated
   # units (hermes.service / browser-proxy.service), so neither can shadow the
   # other around the Phase D cut-over. The two must not run together:
-  # hermesAgent.directServices picks one (see hermes-agent.nix).
+  # joy-stack installs the container's files by hand, outside this profile, so
+  # hermesAgent.directServices cannot remove them. Instead each direct unit
+  # refuses to start while hermes.container exists.
 
   # ---------------------------------------------------------------------------
   # Gateway - the main agent process. Mirrors the container's `Exec=gateway run`
@@ -64,6 +66,7 @@ in
   systemd.user.services.hermes-gateway = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes AI Agent Gateway";
+      ConditionPathExists = "!%h/.config/containers/systemd/hermes.container";
       After = [
         "network-online.target"
         "hermes-browser-proxy.service"
@@ -99,6 +102,7 @@ in
   systemd.user.services.hermes-vision-bridge = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes Vision Bridge - OpenAI-compatible vision proxy :9877";
+      ConditionPathExists = "!%h/.config/containers/systemd/hermes.container";
       After = [ "network-online.target" ];
     };
     Service = {
@@ -121,6 +125,7 @@ in
   systemd.user.services.hermes-baileys-watch = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes WhatsApp Watch - persistent Baileys connection";
+      ConditionPathExists = "!%h/.config/containers/systemd/hermes.container";
       After = [ "network-online.target" ];
     };
     Service = {

@@ -142,8 +142,7 @@ fast-forwards its tracked files only and never touches `data/`, `state/`,
 
 `--role hermes` targets the joy host's standalone `homeConfigurations.hermes`
 profile (`nix run home-manager -- switch -b hm-bak --flake <checkout>#hermes`;
-`-b` is required on first activation because the joy-stack `.container` files
-already exist). That profile pins `home.username`/`home.homeDirectory` to the
+`-b` backs up any plain file the profile would replace). That profile pins `home.username`/`home.homeDirectory` to the
 `hermes` account, so this role must be run as that account from its own
 checkout - setup.sh refuses any other user before doing anything:
 
@@ -404,8 +403,7 @@ because the laptop/server hosts run no Hermes agent and no WSL interop:
   `github:NousResearch/hermes-agent` into `~/.local/share/hermes-agent`, with
   the `hermes` CLI symlinked into `~/.local/bin`. Pin: tag `v1.1.2`
   (revision `d8778557d325ba4ad5c7da02ec9717c7e7b72e66`) - the
-  same base the joy-stack container image builds from
-  (`containers/systemd/hermes/hermes.container`), so both instances run one
+  same base the joy-stack container image builds from, so both instances run one
   release. Upstream's own flake packaging (uv2nix + npm-built TUI/web) is not
   adopted: it drags in five extra flake inputs and, with no public binary
   cache, multi-hour from-source builds on a fresh host - this repo's

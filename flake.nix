@@ -188,20 +188,18 @@
       };
 
       # The `hermes` system user on the joy host (alps), running the joy
-      # hermes-agent stack rootless under podman. Phase 6 of the hermes-agent
-      # migration (see modules/hermes-joy-stack.nix and the stack scout
-      # report). This is a SECOND, independent home-manager configuration on
+      # hermes-agent stack rootless under podman from joy-stack's own files.
+      # This profile holds the direct install that will replace it. This is a SECOND, independent home-manager configuration on
       # that machine - standalone home-manager activates per-user, and the
-      # quadlets must land in /home/hermes/.config/, which yeti's
+      # units must land in /home/hermes/.config/, which yeti's
       # homeConfigurations.server can't reach. Deliberately carries none of
-      # the shared dev modules and no agenix wiring: it manages only the
-      # joy-stack quadlet files, nothing in hermes' existing dotfiles.
+      # the shared dev modules and no agenix wiring: it leaves hermes' existing
+      # hand-managed dotfiles alone.
       # Activated on the live host by the captain, as the hermes user:
       #   nix run home-manager -- switch -b hm-bak --flake ~/.nix-config#hermes
       # No dotfiles-env override is needed here (this config reads nothing
-      # from it). The -b backup is required on the first activation because
-      # the three .container files already exist as plain files in hermes'
-      # home; rollback = `home-manager generations` + the previous
+      # from it). -b backs up any plain file the profile would replace in
+      # hermes' home; rollback = `home-manager generations` + the previous
       # generation's `activate`.
       homeConfigurations.hermes = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
@@ -209,33 +207,36 @@
       };
 
       checks.${system} = {
-        # Run by `nix flake check`: the hermes profile must never ship the container
-        # quadlets and the direct install's units together, or an apply runs a
-        # second, unfenced Joy beside the container. hermesAgent.directServices must
-        # swap one for the other, so the direct install stays usable.
+        # Run by `nix flake check`: the direct install must never run a second,
+        # unfenced Joy beside the container. Off, login starts nothing; on, it
+        # starts the four direct units, and each refuses to start while the
+        # container's file exists.
         hermes-one-joy =
           let
             inherit (self.homeConfigurations) hermes;
             direct = hermes.extendModules { modules = [ { hermesAgent.directServices = true; } ]; };
           in
           pkgs.runCommand "hermes-one-joy" { } ''
-            cfg=${hermes.config.home-files}/.config
-            units=$(find -L "$cfg/systemd/user" -name 'hermes-*.service' -printf '%P ')
-            if [ -e "$cfg/containers/systemd/hermes.container" ] && [ -n "$units" ]; then
-              echo "the hermes profile ships Joy's container and also starts: $units" >&2
+            shopt -s nullglob
+            cd ${hermes.config.home-files}/.config/systemd/user
+            wants=$(echo default.target.wants/*)
+            if [ -n "$wants" ]; then
+              echo "with hermesAgent.directServices off, login starts: $wants" >&2
               exit 1
             fi
-            cfg=${direct.config.home-files}/.config
-            if [ -e "$cfg/containers/systemd/hermes.container" ] || [ -e "$cfg/containers/systemd/browser-proxy.container" ]; then
-              echo "with hermesAgent.directServices on, the hermes profile still ships Joy's container" >&2
-              exit 1
-            fi
-            wants=$(cd "$cfg/systemd/user/default.target.wants" && echo *)
+            cd ${direct.config.home-files}/.config/systemd/user/default.target.wants
+            wants=$(echo *)
             want="hermes-baileys-watch.service hermes-browser-proxy.service hermes-gateway.service hermes-vision-bridge.service"
             if [ "$wants" != "$want" ]; then
               echo "with hermesAgent.directServices on, login starts: $wants" >&2
               exit 1
             fi
+            for unit in $want; do
+              if ! grep -qxF 'ConditionPathExists=!%h/.config/containers/systemd/hermes.container' "$unit"; then
+                echo "$unit starts even while Joy's container file exists" >&2
+                exit 1
+              fi
+            done
             touch $out
           '';
 
