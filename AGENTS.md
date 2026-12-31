@@ -685,7 +685,7 @@ does this idempotently with `--no-allow-tool-override`, warn-not-die).
 
 ## Host package ownership
 
-Host package ownership. The NixOS/WSL host stays fully declarative: no imperative user-profile installs and no channel-style drift. On a hybrid Arch host (the server today), pacman owns the system toolchain and system libraries and nix owns user-level apps and dev environments, so nix must never come first in PATH for a compiler; devToolchains.cCompiler is the pattern. That shadowing broke yay on 2026-11-09.
+Host package ownership. The NixOS/WSL host stays fully declarative: no imperative user-profile installs and no channel-style drift. On a hybrid Arch host (the server and the laptop today), pacman owns the system toolchain and system libraries and nix owns user-level apps and dev environments, so nix must never come first in PATH for a compiler; devToolchains.cCompiler is the pattern. That shadowing broke yay on 2026-11-09.
 
 ## Maintaining this file
 
