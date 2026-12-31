@@ -240,6 +240,33 @@
             touch $out
           '';
 
+        # Run by `nix flake check`: on the Arch hosts no profile may put a build tool
+        # in front of pacman's, whichever package brings it in; the NixOS host has no
+        # other copy, so its profile must hold all of them.
+        build-tools-owner =
+          let
+            wsl = self.nixosConfigurations.wsl.config.home-manager.users;
+            arch = map (host: self.homeConfigurations.${host}.config.home.path) [ "laptop" "server" ];
+            nixos = map (user: user.home.path) (builtins.attrValues wsl);
+          in
+          pkgs.runCommand "build-tools-owner" { } ''
+            for tool in cc gcc c++ g++ cpp ld as ar python python3 cmake ctest; do
+              for profile in ${toString arch}; do
+                if [ -e "$profile/bin/$tool" ]; then
+                  echo "an Arch host's profile puts nix's $tool before pacman's: $(readlink -f "$profile/bin/$tool")" >&2
+                  exit 1
+                fi
+              done
+              for profile in ${toString nixos}; do
+                if [ ! -e "$profile/bin/$tool" ]; then
+                  echo "the NixOS host's profile has no $tool" >&2
+                  exit 1
+                fi
+              done
+            done
+            touch $out
+          '';
+
         # Run by `nix flake check`: the server profile's firstmateClone step must
         # stay silent on both deliberate ~/firstmate layouts, only warn on any
         # other, and clone the fork when there is no clone. It runs under the
