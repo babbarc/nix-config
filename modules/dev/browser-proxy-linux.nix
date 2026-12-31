@@ -37,6 +37,7 @@ in
   systemd.user.services.hermes-browser-proxy = lib.mkIf config.hermesAgent.directServices {
     Unit = {
       Description = "Hermes Browser Proxy (host Chrome) - lazy CDP on port 3333";
+      ConditionPathExists = "!%h/.config/containers/systemd/hermes.container";
       After = [ "network-online.target" ];
     };
 

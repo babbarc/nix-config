@@ -1,8 +1,7 @@
 { config, lib, pkgs, dotfilesEnv, ... }:
 let
   # Pinned upstream release: tag v1.1.2 (commit d8778557, peeled from the tag).
-  # The same base the joy-stack container image builds from (BASE_TAG v1.1.2;
-  # see containers/systemd/hermes/hermes.container and modules/hermes-joy-stack.nix),
+  # The same base the joy-stack container image builds from (BASE_TAG v1.1.2),
   # so the direct install and live Joy run one release. The Windows PC's Hermes
   # (the wsl host) reads this pin too, so a bump moves both. Do not bump casually:
   # a newer base needs the same review the joy-stack DEPLOY.md describes before adoption.
@@ -59,13 +58,11 @@ in
     # side. See README "Hermes desktop control (Cua driver)".
     cuaDriver = lib.mkEnableOption "register the Cua computer-use driver as a Hermes MCP server (wsl host only)";
 
-    # alps-only: picks which Joy the profile installs, never both. Off: the
-    # joy-stack container's quadlets (modules/hermes-joy-stack.nix). On: the
-    # hermes-* user units in hermes-alps-services.nix and browser-proxy-linux.nix.
-    # An apply starts any unit default.target wants, so units beside the container
-    # would run a second Joy with no terminal or browser fence and fight it for
-    # port 3333. Turning this on drops the quadlets but does not stop a running
-    # container: stop it before that apply.
+    # alps-only. On: the profile installs the hermes-* user units in
+    # hermes-alps-services.nix and browser-proxy-linux.nix. An apply starts any
+    # unit default.target wants, and units beside the joy-stack container would
+    # run a second Joy with no terminal or browser fence and fight it for port
+    # 3333, so each refuses to start while the container's file exists.
     directServices = lib.mkEnableOption "run Joy from the direct install's own systemd --user units instead of the joy-stack container (alps hermes host only)";
   };
 

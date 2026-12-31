@@ -159,27 +159,21 @@ repo at `containers/systemd/`.
 
 ## hermes joy-stack (Phase 6)
 
-`homeConfigurations.hermes` (`flake.nix` -> `hosts/hermes/home.nix` ->
-`modules/hermes-joy-stack.nix`) is a second, independent standalone
-home-manager config for the `hermes` system user (uid 1003) on the joy host,
-alongside `homeConfigurations.server` (yeti) on the same machine - needed
-because standalone home-manager activates per-user and the joy-stack quadlets
-must land in `/home/hermes/.config/`. It vendors two quadlets
-(`containers/systemd/hermes/{hermes,browser-proxy}.container`) synced
-verbatim from the joy-stack overlay (`gitea:babbarc/joy-stack.git`) with
-`Image=` pinned to `localhost/*:v1.1.2-babbarc.9` (hermes) and `v1.0.7-babbarc.6` (browser images); re-sync from the
-overlay when it bumps the tag. Deliberately does NOT adopt upstream
-`nix/nixosModules.nix` (builds a different image). Named volumes, image
-build/pull, and the root-only pieces (user creation,
-`loginctl enable-linger hermes`, `/mnt/nebula` ACL, and `/etc/joy-fence`, which
-Joy's container does not start without) stay imperative and out of this repo -
-all four root pieces are already live on the host. Activation
-is captain-run as the hermes user: `nix run home-manager -- switch -b hm-bak
---flake ~/.nix-config#hermes` (the `-b` is required on first activation - the
-`.container` files pre-exist as plain files).
+`homeConfigurations.hermes` (`flake.nix` -> `hosts/hermes/home.nix`) is a
+second, independent standalone home-manager config for the `hermes` system user
+(uid 1003) on the joy host, alongside `homeConfigurations.server` (yeti) on the
+same machine - needed because standalone home-manager activates per-user. Joy
+runs there as podman quadlets that the joy-stack overlay
+(`gitea:babbarc/joy-stack.git`) installs itself; this repo holds no copy of
+them. The container's named volumes, image build/pull, and the root-only pieces
+(user creation, `loginctl enable-linger hermes`, `/mnt/nebula` ACL, and
+`/etc/joy-fence`, which Joy's container does not start without) stay imperative
+and out of this repo - all four root pieces are already live on the host.
+Activation is captain-run as the hermes user: `nix run home-manager -- switch
+-b hm-bak --flake ~/.nix-config#hermes`.
 
 Direct-install migration (Phase B, 2026-09-09) now declares the future
-container-free shape ALONGSIDE the quadlets in the same profile
+container-free shape in that profile
 (`hosts/hermes/home.nix` imports
 `modules/dev/{hermes-agent,joy-brain,browser-proxy-linux,hermes-alps-services,hermes-browser-tools}.nix`
 with `hermesAgent.standaloneDeps = true`): engine
@@ -193,18 +187,19 @@ CLI/MCP pair the joy-stack container image bakes
 `modules/dev/agent-cli-tools.nix`'s `axiSuiteInstall` but kept as its own
 module since the hermes profile imports no shared `modules/dev` list;
 `CHROME_DEVTOOLS_AXI_BROWSER_URL` is set alongside `BROWSER_CDP_URL` on the
-gateway unit in `hermes-alps-services.nix`). The profile installs one Joy,
-never both: `hermesAgent.directServices` is off until the captain's Phase C/D
-cut-over and ships the quadlets; on, it ships the four direct units instead.
-Both together would run a second Joy, with no terminal or browser fence, beside
-the container and fight it for port 3333, so `nix flake check` fails on that.
-Turning it on drops the quadlets but does not stop a running container: stop it
-first. To roll back, turn it off, apply and start the container again.
+gateway unit in `hermes-alps-services.nix`). `hermesAgent.directServices` is
+off until the captain's Phase C/D cut-over; on, it installs the four direct
+units. A direct unit beside the container would be a second Joy, with no
+terminal or browser fence, fighting it for port 3333, so each of the four
+refuses to start while `~/.config/containers/systemd/hermes.container` exists,
+and `nix flake check` fails if one would not.
 The direct units are deliberately named `hermes-*` to avoid colliding with the
 podman quadlet-generated `hermes.service`/`browser-proxy.service`.
-See the scoping report (firstmate data dir) for the full design; do NOT
-retire the quadlets (Phase E, removing the module) until the direct install is
-proven.
+See the scoping report (firstmate data dir) for the full design. Joy's container
+files live only in joy-stack; never copy them here. To cut over, stop the
+container, move its files out of ~/.config/containers/systemd, turn on
+hermesAgent.directServices and apply. To roll back, turn it off, apply, put
+joy-stack's files back and start the container.
 
 ## agenix bootstrap identity
 
