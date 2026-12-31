@@ -17,14 +17,11 @@ in
 
   services.gpg-agent.pinentry.package = pkgs.pinentry-curses;
 
-  # Hybrid host: pacman owns the system toolchain, so nix installs no compiler
-  # front end here and `cc` resolves to pacman's /usr/bin/cc (gcc). A nix gcc
-  # first in PATH made default-PATH makepkg builds link nix glibc. See
-  # modules/dev/dev-toolchains.nix.
-  devToolchains.cCompiler = "system";
-  # Same split for python: `python3` resolves to pacman's /usr/bin/python3, so
-  # default-PATH makepkg builds use the system prefix and libpython.
-  devToolchains.python3 = "system";
+  # Hybrid host: pacman owns the C compiler, python3 and cmake, so default-PATH
+  # makepkg builds use the system's own; modules/dev/dev-toolchains.nix says
+  # what breaks otherwise. Needs pacman's base-devel, python and cmake
+  # installed.
+  devToolchains.owner = "system";
 
   imports = [
     ../../modules/dev

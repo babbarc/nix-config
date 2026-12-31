@@ -326,8 +326,8 @@ install`, after `mkdir -p`ing each config dir herdr requires to pre-exist.
 firstmate's herdr backend floor is protocol 14 (needs `herdr` + `jq`;
 `python3` only for optional protocol-16 event push/ordering); all three are
 present on every host (jq in `firstmate.nix`; python3 from
-`dev-toolchains.nix`, except where a host sets `devToolchains.python3 =
-"system"` so the distro's serves, as the Arch `server` does). Fish is the default shell everywhere; on wsl it lands
+`dev-toolchains.nix`, except where a host sets `devToolchains.owner =
+"system"` so the distro's serves, as both Arch hosts do). Fish is the default shell everywhere; on wsl it lands
 at `/etc/profiles/per-user/<user>/bin/fish` (`programs.fish.enable` +
 `useUserPackages`), which herdr's chezmoi `default_shell` points at, and the
 integration hooks are POSIX `sh` + `python3` so they are shell-agnostic.
@@ -680,7 +680,7 @@ does this idempotently with `--no-allow-tool-override`, warn-not-die).
 
 ## Host package ownership
 
-Host package ownership. The NixOS/WSL host stays fully declarative: no imperative user-profile installs and no channel-style drift. On a hybrid Arch host (the server and the laptop today), pacman owns the system toolchain and system libraries and nix owns user-level apps and dev environments, so nix must never come first in PATH for a compiler; devToolchains.cCompiler is the pattern. That shadowing broke yay on 2026-11-09.
+Host package ownership. The NixOS/WSL host stays fully declarative: no imperative user-profile installs and no channel-style drift. On a hybrid Arch host (the server and the laptop today), pacman owns the system toolchain and system libraries and nix owns user-level apps and dev environments, so nix must never come first in PATH for a build tool (C compiler, python3, cmake); devToolchains.owner is the one setting per host. That shadowing broke yay on 2026-11-09.
 
 ## Maintaining this file
 

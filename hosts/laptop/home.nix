@@ -15,11 +15,12 @@ in
 
   programs.home-manager.enable = true;
 
-  # Hybrid host, same split as hosts/server/home.nix: pacman owns the system
-  # toolchain. modules/session-path.nix puts the nix profile first in PATH for
-  # the whole session here, so a nix gcc would shadow /usr/bin/cc everywhere,
-  # not only in shells. Needs pacman's gcc (base-devel) installed.
-  devToolchains.cCompiler = "system";
+  # Hybrid host, same split as hosts/server/home.nix: pacman owns the C
+  # compiler, python3 and cmake. modules/session-path.nix puts the nix profile
+  # first in PATH for the whole session here, so nix's copies would shadow
+  # /usr/bin everywhere, not only in shells. Needs pacman's base-devel, python
+  # and cmake installed.
+  devToolchains.owner = "system";
 
   imports = [
     ../../modules/dev

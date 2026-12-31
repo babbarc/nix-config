@@ -775,11 +775,11 @@ cannot do it for you:
    - `cua-driver-bootstrap.ps1` once from Windows PowerShell to install
      the Cua desktop driver (per-user, no admin) - see "Hermes desktop
      control (Cua driver)".
-8. **System compiler** (`laptop`/`server` only) - install pacman's
-   `base-devel` (`sudo pacman -S --needed base-devel`; `pacman -Q gcc`
-   checks for it). These hosts get no compiler from nix
-   (`devToolchains.cCompiler = "system"`), and Neovim needs one to build
-   its tree-sitter parsers.
+8. **System build tools** (`laptop`/`server` only) - run
+   `sudo pacman -S --needed base-devel python cmake`
+   (`pacman -Q gcc python cmake` checks for them). These hosts get no C
+   compiler, python3 or cmake from nix (`devToolchains.owner = "system"`),
+   and Neovim needs the compiler to build its tree-sitter parsers.
 
 ## Validating changes
 
