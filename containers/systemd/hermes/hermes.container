@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/hermes.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 291df54) which is the
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit 7c1a969) which is the
 # source of truth for the joy hermes-agent stack. Materialized for the
 # `hermes` user via modules/hermes-joy-stack.nix (see that file's header for
 # the full rationale). Re-sync from the overlay — never edit here — when the
@@ -19,8 +19,8 @@ After=network-online.target podman.socket
 [Container]
 # Built locally on the host until cut-over (see build.sh / DEPLOY.md).
 # Once pushed to the registry, use:
-#   Image=alps:5000/hermes:v1.1.2-babbarc.7
-Image=localhost/hermes:v1.1.2-babbarc.7
+#   Image=alps:5000/hermes:v1.1.2-babbarc.8
+Image=localhost/hermes:v1.1.2-babbarc.8
 ContainerName=hermes
 
 # Start the container's init system (s6-overlay) as internal root (0:0)
@@ -42,6 +42,13 @@ Volume=/mnt/nebula:/nebula
 # NOTE: no 99-hermes-patches.sh bind-mount any more — the per-boot patch
 # mechanism is retired. The image is reproducible from Containerfile.hermes
 # against a pinned upstream base; see DEPLOY.md.
+# The terminal fence's lists: the programs that may use a key, the work folders and
+# what each expert sees. The folder belongs to another account than Joy's, so no
+# command of Joy's can change the file (a free one can still edit this quadlet, and
+# so what is mounted at the next start), and the folder is mounted, not the file:
+# an edit can replace it.
+# It must exist before the container starts (DEPLOY.md "The terminal fence").
+Volume=/etc/joy-fence:/etc/joy-fence:ro
 # Shared browser data — Chrome profile persists across container restarts,
 # downloads folder is accessible from the agent.
 Volume=hermes-browser-data:/opt/data/home/chrome-downloads

@@ -1,7 +1,7 @@
 # Podman quadlet — deploy to ~/.config/containers/systemd/browser-proxy.container
 #
 # VENDORED, DO NOT HAND-EDIT. Synced verbatim from the joy-stack deployment
-# overlay (Gitea gitea:babbarc/joy-stack.git, commit 291df54). Materialized
+# overlay (Gitea gitea:babbarc/joy-stack.git, commit 7c1a969). Materialized
 # for the `hermes` user via modules/hermes-joy-stack.nix. This is the
 # production browser proxy for hermes.container's BROWSER_CDP_URL (ports
 # 3333/3334) — distinct from yeti's own containers/systemd/browser-proxy-
