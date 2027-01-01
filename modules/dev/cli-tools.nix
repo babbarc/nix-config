@@ -13,6 +13,8 @@
     git
     git-crypt
     git-filter-repo
+    gh
+    jq
     chezmoi
     tree-sitter
     yq-go

@@ -9,10 +9,8 @@
   # (~/firstmate/.pi/extensions/*.ts) and auto-loads once `pi` is launched
   # from ~/firstmate and the project trust prompt is approved once — no nix
   # wiring needed for it.
-  home.packages = with pkgs; [
-    gh   # firstmate requires `gh auth login` for PR creation
-    jq   # required by the herdr runtime backend for JSON responses
-  ];
+  # gh and jq are not declared here: cli-tools.nix installs them on every host,
+  # so they stay on alps when this module is not imported there.
 
   # home.sessionVariables only reaches interactive shells (via
   # hm-session-vars) — same gap nix/modules/session-path.nix documents for
@@ -46,8 +44,8 @@
   # equivalent ssh-form remote therefore warns rather than being silently
   # accepted).
   # `||`-guarded so a failed clone (no network) only warns on stderr instead
-  # of failing the whole `home-manager switch`; see agent-cli-tools.nix for
-  # the same posture applied to treehouse/no-mistakes/the axi suite.
+  # of failing the whole `home-manager switch`; the shared CLI tools in
+  # agent-cli-tools.nix use the same posture.
   home.activation.firstmateClone = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     firstmate_dir="${config.home.homeDirectory}/firstmate"
     firstmate_url="https://github.com/babbarc/firstmate.git"
@@ -70,6 +68,40 @@
         && [ "$firstmate_origin $firstmate_fork" != "$firstmate_upstream $firstmate_expected" ]; then
         echo "warning: $firstmate_dir has origin '$firstmate_origin' and fork '$firstmate_fork' - leaving it untouched (expected origin $firstmate_expected, or origin $firstmate_upstream with $firstmate_expected as the remote 'fork')" >&2
       fi
+    fi
+  '';
+
+  # The tools only firstmate uses: treehouse (its worktrees) and the npm batch
+  # below. Kept out of the shared agent-cli-tools.nix so alps, which retires
+  # firstmate, no longer installs them; the laptop and wsl hosts keep them.
+  home.activation.treehouseInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # treehouse/install.sh needs curl and tar by bare name in the stripped
+    # activation PATH (grep/sed/tr/uname are already pinned); ~/.local/bin
+    # first so an already-installed treehouse is seen by the guard.
+    PATH="$HOME/.local/bin:${pkgs.curl}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:$PATH"
+    if ! command -v treehouse >/dev/null 2>&1; then
+      if [ -n "$DRY_RUN_CMD" ]; then
+        echo "$DRY_RUN_CMD would install treehouse via: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh"
+      else
+        ${pkgs.curl}/bin/curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | PATH="${pkgs.curl}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:$PATH" sh \
+          || echo "warning: treehouse install failed (offline?) - retry later with: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh" >&2
+      fi
+    fi
+  '';
+
+  home.activation.firstmateToolsInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # ~/.local/bin first so already-installed tools are seen by the guard; curl's
+    # dir so the install can fetch if it needs to. The explicit --prefix keeps
+    # this out of the read-only nix store, as agent-cli-tools.nix explains.
+    PATH="$HOME/.local/bin:${pkgs.curl}/bin:$PATH"
+    fm_tools="lavish-axi tasks-axi quota-axi gnhf"
+    missing=0
+    for t in $fm_tools; do
+      command -v "$t" >/dev/null 2>&1 || missing=1
+    done
+    if [ "$missing" = 1 ]; then
+      $DRY_RUN_CMD ${pkgs.nodejs_26}/bin/npm install --prefix "$HOME/.local" -g $fm_tools \
+        || echo "warning: firstmate tools npm install failed (offline?) - retry later with: npm install --prefix \"$HOME/.local\" -g $fm_tools" >&2
     fi
   '';
 

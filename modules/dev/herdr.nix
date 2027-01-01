@@ -37,7 +37,7 @@ in
   # regardless of the pane shell being fish. Their runtime deps come from
   # elsewhere: python3 from modules/dev/dev-toolchains.nix, or from the distro
   # where a host sets devToolchains.owner = "system", and jq from
-  # modules/dev/firstmate.nix (which firstmate's herdr backend also requires).
+  # modules/dev/cli-tools.nix (which firstmate's herdr backend also requires).
 
   # One-time bootstrap: install the pinned herdr binary into ~/.local/bin only
   # when it is not already on PATH, so a fresh machine's first switch doesn't

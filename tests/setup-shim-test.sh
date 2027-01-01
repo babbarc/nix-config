@@ -197,6 +197,7 @@ EOF
 
 start_case() {
   CASE="$1"
+  CASE_COUNT=$(( ${CASE_COUNT:-0} + 1 ))
   CASE_DIR="$ROOT/$CASE"
   HOME_UNDER_TEST="$CASE_DIR/home"
   CHECKOUT="$HOME_UNDER_TEST/.nix-config"
@@ -496,6 +497,9 @@ case_update_server() {
   assert_log_has "result/activate"
   assert_log_has "chezmoi init https://github.com/babbarc/dotfiles.git"
   assert_log_has "pi update --all"
+  # The server profile retires firstmate, so the refresh never runs fm-update.sh
+  # even though ~/firstmate exists in this fake home.
+  assert_log_lacks "fm-update.sh"
   # No system profile on a standalone home-manager host.
   assert_log_lacks "nix-env"
   assert_log_lacks "sudo"
@@ -608,13 +612,14 @@ case_verify_pi() {
 # verify_firstmate <name> <origin> <fork> <pass|fix>: run the update lifecycle
 # against a ~/firstmate with these two remotes (empty: the remote does not
 # exist) and assert the readiness report passes it, or fails it with exactly
-# this git command as the fix.
+# this git command as the fix. Role wsl: firstmate is retired on the server
+# role (alps), so its clone layouts are verified on a host that keeps it.
 verify_firstmate() {
   local name="$1" origin="$2" fork="$3" expect="$4"
   start_case "verify-firstmate-$name"
-  write_env_file server
+  write_env_file wsl
   export SHIM_FM_ORIGIN="$origin" SHIM_FM_FORK="$fork"
-  run_setup update --role server --skip-runtime
+  run_setup update --role wsl --skip-runtime
   assert_rc 0
   if [ "$expect" = pass ]; then
     assert_out_has "PASS  firstmate:"
@@ -623,6 +628,18 @@ verify_firstmate() {
     assert_out_has "FAIL  firstmate:"
     assert_out_has "(fix: git -C $HOME/firstmate remote $expect)"
   fi
+}
+
+# The server profile retires firstmate: with no clone left behind, the readiness
+# report skips the row and does not fail on it.
+case_verify_firstmate_retired_on_server() {
+  start_case "verify-firstmate-retired-on-server"
+  rm -rf "$HOME/firstmate"
+  write_env_file server
+  run_setup update --role server --skip-runtime
+  assert_rc 0
+  assert_out_has "SKIP  firstmate: retired on this profile"
+  assert_out_lacks "FAIL  firstmate:"
 }
 
 case_verify_firstmate() {
@@ -646,10 +663,11 @@ case_install_wsl
 case_install_hermes
 case_verify_pi
 case_verify_firstmate
+case_verify_firstmate_retired_on_server
 
 printf '\n'
 if [ "$FAILED" -eq 0 ]; then
-  echo "shim test: PASS (19 cases, nothing fetched/built/activated)"
+  echo "shim test: PASS ($CASE_COUNT cases, nothing fetched/built/activated)"
   exit 0
 fi
 echo "shim test: FAIL ($FAILED assertion(s) failed)" >&2

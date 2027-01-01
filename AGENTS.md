@@ -59,7 +59,9 @@ ran). It pulls the checkout with `git pull --ff-only` (`nix flake update`
 only with `--bump`), builds/activates with the identical command, re-applies
 chezmoi with the identical `init --apply --force --no-tty --purge`
 invocation, then refreshes the self-updating runtimes (pi, hermes, herdr, npm
-axi suite, firstmate via `fm-update.sh`) unless `--skip-runtime`, and finishes
+axi suite, firstmate via `fm-update.sh` where it is cloned; alps's server
+profile retires firstmate, so that step is skipped there) unless
+`--skip-runtime`, and finishes
 with the readiness report.
 
 Guard rule for future modules: a bootstrap step is either install-time-only or
@@ -155,7 +157,8 @@ reconsidering casually.
 `browser-proxy-firstmate.nix` is a separate, permanent exception: the
 migration report says it stays permanently nix-owned (vendored infra config,
 not a personal dotfile), so its two files are vendored directly into this
-repo at `containers/systemd/`.
+repo at `containers/systemd/`. It and `firstmate.nix` are imported by the
+laptop and wsl hosts only; alps retired firstmate and its browser helper.
 
 ## hermes joy-stack (Phase 6)
 
@@ -325,7 +328,7 @@ harnesses (claude, codex, kimi, opencode, grok) via `herdr integration
 install`, after `mkdir -p`ing each config dir herdr requires to pre-exist.
 firstmate's herdr backend floor is protocol 14 (needs `herdr` + `jq`;
 `python3` only for optional protocol-16 event push/ordering); all three are
-present on every host (jq in `firstmate.nix`; python3 from
+present on every host (jq in `cli-tools.nix`; python3 from
 `dev-toolchains.nix`, except where a host sets `devToolchains.owner =
 "system"` so the distro's serves, as both Arch hosts do). Fish is the default shell everywhere; on wsl it lands
 at `/etc/profiles/per-user/<user>/bin/fish` (`programs.fish.enable` +
@@ -380,8 +383,9 @@ packages none of them. Herdr's own
 unaffected. Landing order: apply the `dotfiles` seeding BEFORE this change's
 `home-manager switch`, or the extensions vanish until it is applied.
 
-pi itself is NOT nix-pinned: like treehouse/no-mistakes/the axi suite
-(`modules/dev/agent-cli-tools.nix`), `modules/dev/pi.nix` only bootstraps it
+pi itself is NOT nix-pinned: like no-mistakes and the axi suite
+(`modules/dev/agent-cli-tools.nix`) and treehouse (`modules/dev/firstmate.nix`),
+`modules/dev/pi.nix` only bootstraps it
 once (guarded `piInstall` activation running the official
 `https://pi.dev/install.sh` when `command -v pi` fails), and each host then
 self-updates with `pi update --self` / `pi update --all`. The installer's

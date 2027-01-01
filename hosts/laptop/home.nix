@@ -24,6 +24,9 @@ in
 
   imports = [
     ../../modules/dev
+    # Firstmate and its browser helper stay on the laptop; alps retired them.
+    ../../modules/dev/firstmate.nix
+    ../../modules/dev/browser-proxy-firstmate.nix
     ../../modules/session-path.nix
     ../../modules/wezterm.nix
     ../../modules/sway.nix

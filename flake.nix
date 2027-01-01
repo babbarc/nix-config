@@ -267,14 +267,14 @@
             touch $out
           '';
 
-        # Run by `nix flake check`: the server profile's firstmateClone step must
+        # Run by `nix flake check`: the laptop profile's firstmateClone step must
         # stay silent on both deliberate ~/firstmate layouts, only warn on any
         # other, and clone the fork when there is no clone. It runs under the
         # shell options home-manager activates with, where one unguarded lookup
         # of a missing remote would abort the whole switch.
         firstmate-clone-layouts =
           let
-            inherit (self.homeConfigurations.server.config) home;
+            inherit (self.homeConfigurations.laptop.config) home;
             step = pkgs.writeText "firstmate-clone-step" (builtins.replaceStrings
               [ home.homeDirectory ] [ "$HOME" ] home.activation.firstmateClone.data);
           in
