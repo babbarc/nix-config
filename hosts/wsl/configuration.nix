@@ -138,9 +138,10 @@ in
   programs.fish.enable = true;
   users.users.${username}.shell = pkgs.fish;
 
-  # curl-installed generic Linux binaries (treehouse, no-mistakes, herdr - see
-  # nix/modules/dev/agent-cli-tools.nix and nix/modules/dev/herdr.nix, none
-  # built through Nix) fail to run on NixOS: there is no
+  # curl-installed generic Linux binaries (treehouse - see
+  # nix/modules/dev/firstmate.nix; no-mistakes - see
+  # nix/modules/dev/agent-cli-tools.nix; herdr - see nix/modules/dev/herdr.nix;
+  # none built through Nix) fail to run on NixOS: there is no
   # /lib64/ld-linux-x86-64.so.2 at the path a normal Linux binary expects,
   # since NixOS is not an FHS distro. The Arch laptop host never hits this
   # (Arch is a normal FHS distro); nix-ld provides that dynamic-linker shim

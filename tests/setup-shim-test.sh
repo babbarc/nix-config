@@ -497,6 +497,9 @@ case_update_server() {
   assert_log_has "result/activate"
   assert_log_has "chezmoi init https://github.com/babbarc/dotfiles.git"
   assert_log_has "pi update --all"
+  # The server profile retires firstmate, so the refresh never runs fm-update.sh
+  # even though ~/firstmate exists in this fake home.
+  assert_log_lacks "fm-update.sh"
   # No system profile on a standalone home-manager host.
   assert_log_lacks "nix-env"
   assert_log_lacks "sudo"

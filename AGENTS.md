@@ -383,8 +383,9 @@ packages none of them. Herdr's own
 unaffected. Landing order: apply the `dotfiles` seeding BEFORE this change's
 `home-manager switch`, or the extensions vanish until it is applied.
 
-pi itself is NOT nix-pinned: like treehouse/no-mistakes/the axi suite
-(`modules/dev/agent-cli-tools.nix`), `modules/dev/pi.nix` only bootstraps it
+pi itself is NOT nix-pinned: like no-mistakes and the axi suite
+(`modules/dev/agent-cli-tools.nix`) and treehouse (`modules/dev/firstmate.nix`),
+`modules/dev/pi.nix` only bootstraps it
 once (guarded `piInstall` activation running the official
 `https://pi.dev/install.sh` when `command -v pi` fails), and each host then
 self-updates with `pi update --self` / `pi update --all`. The installer's

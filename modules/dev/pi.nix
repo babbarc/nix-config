@@ -3,8 +3,8 @@ let
   piInstallUrl = "https://pi.dev/install.sh";
 in
 {
-  # pi follows the same posture as treehouse, no-mistakes, and the axi suite
-  # in agent-cli-tools.nix: bootstrapped once per machine by the guarded
+  # pi follows the same posture as no-mistakes and the axi suite in
+  # agent-cli-tools.nix, and treehouse in firstmate.nix: bootstrapped once per machine by the guarded
   # activation below, then kept current by the host itself with
   # `pi update --self` (or `pi update --all`). It used to be
   # `home.packages = [ pkgs.pi-coding-agent ]`, which put a read-only

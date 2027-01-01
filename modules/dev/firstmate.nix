@@ -44,8 +44,8 @@
   # equivalent ssh-form remote therefore warns rather than being silently
   # accepted).
   # `||`-guarded so a failed clone (no network) only warns on stderr instead
-  # of failing the whole `home-manager switch`; see agent-cli-tools.nix for
-  # the same posture applied to the shared CLI tools in agent-cli-tools.nix.
+  # of failing the whole `home-manager switch`; the shared CLI tools in
+  # agent-cli-tools.nix use the same posture.
   home.activation.firstmateClone = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     firstmate_dir="${config.home.homeDirectory}/firstmate"
     firstmate_url="https://github.com/babbarc/firstmate.git"

@@ -589,8 +589,8 @@ refresh_runtimes() {
     info "herdr: not installed - skipping (install creates it via herdrInstall)"
   fi
 
-  # npm axi suite: only the packages agent-cli-tools.nix already installed
-  # under ~/.local, so a host that never ran that activation is left alone.
+  # npm axi suite: only the packages agent-cli-tools.nix and firstmate.nix already
+  # installed under ~/.local, so a host that never ran that activation is left alone.
   if command -v npm >/dev/null 2>&1; then
     local -a axi_tools=()
     local t
