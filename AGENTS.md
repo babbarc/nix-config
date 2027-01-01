@@ -59,7 +59,9 @@ ran). It pulls the checkout with `git pull --ff-only` (`nix flake update`
 only with `--bump`), builds/activates with the identical command, re-applies
 chezmoi with the identical `init --apply --force --no-tty --purge`
 invocation, then refreshes the self-updating runtimes (pi, hermes, herdr, npm
-axi suite, firstmate via `fm-update.sh`) unless `--skip-runtime`, and finishes
+axi suite, firstmate via `fm-update.sh` where it is cloned; alps's server
+profile retires firstmate, so that step is skipped there) unless
+`--skip-runtime`, and finishes
 with the readiness report.
 
 Guard rule for future modules: a bootstrap step is either install-time-only or
@@ -156,8 +158,7 @@ reconsidering casually.
 migration report says it stays permanently nix-owned (vendored infra config,
 not a personal dotfile), so its two files are vendored directly into this
 repo at `containers/systemd/`. It and `firstmate.nix` are imported by the
-laptop and wsl hosts only; alps retired firstmate and its browser helper, and
-`alps-retires-firstmate` in `flake.nix` keeps them out of alps's profile.
+laptop and wsl hosts only; alps retired firstmate and its browser helper.
 
 ## hermes joy-stack (Phase 6)
 

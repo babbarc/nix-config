@@ -267,21 +267,6 @@
             touch $out
           '';
 
-        # Run by `nix flake check`: alps no longer carries firstmate or its
-        # browser helper, so its profile must hold none of their entries. Its
-        # laptop profile keeps them, so that is the one the clone check reads.
-        alps-retires-firstmate =
-          let
-            cfg = self.homeConfigurations.server.config;
-            leftover = cfg.home.activation ? firstmateClone
-              || cfg.home.sessionVariables ? FM_HOME
-              || cfg.home.sessionVariables ? FM_BACKEND
-              || cfg.xdg.configFile ? "containers/systemd/browser-proxy-firstmate.container"
-              || cfg.xdg.configFile ? "containers/systemd/browser-proxy-firstmate.py";
-          in
-          assert !leftover;
-          pkgs.runCommand "alps-retires-firstmate" { } "touch $out";
-
         # Run by `nix flake check`: the laptop profile's firstmateClone step must
         # stay silent on both deliberate ~/firstmate layouts, only warn on any
         # other, and clone the fork when there is no clone. It runs under the

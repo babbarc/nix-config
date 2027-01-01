@@ -197,6 +197,7 @@ EOF
 
 start_case() {
   CASE="$1"
+  CASE_COUNT=$(( ${CASE_COUNT:-0} + 1 ))
   CASE_DIR="$ROOT/$CASE"
   HOME_UNDER_TEST="$CASE_DIR/home"
   CHECKOUT="$HOME_UNDER_TEST/.nix-config"
@@ -626,14 +627,15 @@ verify_firstmate() {
   fi
 }
 
-# The server role retires firstmate: the readiness report skips it and does not
-# fail on the missing clone that the retirement leaves behind.
+# The server profile retires firstmate: with no clone left behind, the readiness
+# report skips the row and does not fail on it.
 case_verify_firstmate_retired_on_server() {
   start_case "verify-firstmate-retired-on-server"
+  rm -rf "$HOME/firstmate"
   write_env_file server
   run_setup update --role server --skip-runtime
   assert_rc 0
-  assert_out_has "SKIP  firstmate: retired on the server role"
+  assert_out_has "SKIP  firstmate: retired on this profile"
   assert_out_lacks "FAIL  firstmate:"
 }
 
@@ -662,7 +664,7 @@ case_verify_firstmate_retired_on_server
 
 printf '\n'
 if [ "$FAILED" -eq 0 ]; then
-  echo "shim test: PASS (19 cases, nothing fetched/built/activated)"
+  echo "shim test: PASS ($CASE_COUNT cases, nothing fetched/built/activated)"
   exit 0
 fi
 echo "shim test: FAIL ($FAILED assertion(s) failed)" >&2

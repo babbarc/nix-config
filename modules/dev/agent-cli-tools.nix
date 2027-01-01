@@ -1,7 +1,6 @@
 { lib, pkgs, ... }:
 {
-  # treehouse, no-mistakes, and the axi suite (gh-axi, chrome-devtools-axi,
-  # lavish-axi, tasks-axi, quota-axi) plus gnhf follow the same posture as
+  # no-mistakes, and the shared axi pair (gh-axi, chrome-devtools-axi) follow the same posture as
   # herdr.nix: none are in nixpkgs, none have a binary cache, and each already
   # ships its own update path — building them from source in Nix would fight
   # that update path on every release instead of using it. This module
@@ -35,24 +34,8 @@
   # Update (not automated - these tools self-update on their own cadence,
   # and re-running an installer/npm-install on every switch would turn a
   # fast no-op switch into a network call every time):
-  #   treehouse update
   #   curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh   (no separate update command)
-  #   npm update -g gh-axi chrome-devtools-axi lavish-axi tasks-axi quota-axi gnhf
-
-  home.activation.treehouseInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    # treehouse/install.sh needs curl and tar by bare name in the stripped
-    # activation PATH (grep/sed/tr/uname are already pinned); ~/.local/bin
-    # first so an already-installed treehouse is seen by the guard.
-    PATH="$HOME/.local/bin:${pkgs.curl}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:$PATH"
-    if ! command -v treehouse >/dev/null 2>&1; then
-      if [ -n "$DRY_RUN_CMD" ]; then
-        echo "$DRY_RUN_CMD would install treehouse via: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh"
-      else
-        ${pkgs.curl}/bin/curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | PATH="${pkgs.curl}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:$PATH" sh \
-          || echo "warning: treehouse install failed (offline?) - retry later with: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh" >&2
-      fi
-    fi
-  '';
+  #   npm update -g gh-axi chrome-devtools-axi
 
   home.activation.noMistakesInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # no-mistakes/install.sh needs curl and tar by bare name; ~/.local/bin
@@ -68,9 +51,10 @@
     fi
   '';
 
-  # A single `npm install -g` call installs the whole suite, so the guard
-  # checks all six binaries and installs the whole batch if any is missing -
-  # matching how the suite is installed and updated as one unit above.
+  # A single `npm install -g` call installs the pair, so the guard checks both
+  # binaries and installs the whole batch if either is missing. The tools only
+  # firstmate uses (treehouse, lavish-axi, tasks-axi, quota-axi, gnhf) live in
+  # firstmate.nix, imported by the laptop and wsl hosts only.
   home.activation.axiSuiteInstall = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # ~/.local/bin first so already-installed suite tools are seen by the
     # guard; curl's dir so the install can fetch if it needs to. The explicit
@@ -78,7 +62,7 @@
     # first activation, without depending on ~/.npmrc (which home.file only
     # links later at linkGeneration).
     PATH="$HOME/.local/bin:${pkgs.curl}/bin:$PATH"
-    axi_tools="gh-axi chrome-devtools-axi lavish-axi tasks-axi quota-axi gnhf"
+    axi_tools="gh-axi chrome-devtools-axi"
     missing=0
     for t in $axi_tools; do
       command -v "$t" >/dev/null 2>&1 || missing=1

@@ -4,11 +4,11 @@
   # hermes-agent repo, browser-proxy-firstmate.container): a second,
   # port-distinct browser-automation instance (proxy 3343, CDP 3344) for
   # firstmate's own testing/QA use, independent of the captain's production
-  # instance on 3333/3334 (which is NOT managed by this repo — it runs
-  # under a separate system user account on this host, set up by hand
-  # outside of nix entirely, confirmed by inspecting the running host: no
-  # quadlet/podman/hermes/browser-proxy declaration exists anywhere else in
-  # this repo).
+  # instance on 3333/3334 (which is NOT managed by this repo - it runs under
+  # a separate system user account on the joy host, alps, set up by hand
+  # outside of nix entirely). Only the laptop and wsl hosts import this
+  # module; alps retired firstmate and this proxy, so its server profile
+  # carries neither.
   #
   # This is the first quadlet vendored through this repo, so it follows
   # herdr.nix's config-vendoring pattern (a plain xdg.configFile whose

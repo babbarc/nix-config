@@ -346,6 +346,11 @@ load_env() {
   fi
 }
 
+# firstmate_retired: true when the profile being built is the server profile,
+# which no longer imports firstmate or its browser helper. Keyed on the built
+# attribute, not the role: a non-NixOS WSL computer builds that same profile.
+firstmate_retired() { [ "$ATTR" = "homeConfigurations.server.activationPackage" ]; }
+
 # set_role_plan <flake-ref>: fill PLAN_FLAKE, ATTR, BUILD_CMD, ACTIVATE,
 # HOST_LABEL and SET_SYSTEM_PROFILE for $ROLE. `flake-ref` is what nix is
 # pointed at (a tarball URL or path:<checkout> - install picks it from the
@@ -605,7 +610,9 @@ refresh_runtimes() {
 
   # firstmate fast-forwards tracked files only (never data/state/config/
   # projects) - see ~/firstmate/bin/fm-update.sh.
-  if is_git_checkout "$HOME/firstmate" && [ -f "$HOME/firstmate/bin/fm-update.sh" ]; then
+  if firstmate_retired; then
+    info "firstmate: retired on this profile - skipping"
+  elif is_git_checkout "$HOME/firstmate" && [ -f "$HOME/firstmate/bin/fm-update.sh" ]; then
     run_refresh "firstmate" bash "$HOME/firstmate/bin/fm-update.sh"
   elif [ -d "$HOME/firstmate" ]; then
     warn "firstmate: $HOME/firstmate exists but is not a git clone - skipping (move it aside and re-run install)"
@@ -720,8 +727,8 @@ verify_readiness() {
     fi
 
     local fm="$HOME/firstmate" fm_remote=""
-    if [ "$ROLE" = server ]; then
-      vskip "firstmate: retired on the server role (no clone or browser helper)"
+    if firstmate_retired; then
+      vskip "firstmate: retired on this profile (no clone or browser helper)"
     elif [ ! -d "$fm" ]; then
       vfail "firstmate: not cloned (fix: run ./setup.sh (install) - firstmateClone bootstraps it)"
     elif [ ! -e "$fm/.git" ]; then

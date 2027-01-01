@@ -111,7 +111,7 @@ same entry point and the same per-host build/activate command:
 | repo | cloned/unpacked, or pulled if already there | `git pull --ff-only` in the checkout |
 | build + activate | per-host command | the identical per-host command |
 | chezmoi | `init --apply --force --no-tty --purge` | the identical command (skipped for `hermes`) |
-| runtime refresh | no | `pi`, `hermes`, `herdr`, npm axi suite, firstmate (skipped for `hermes`) |
+| runtime refresh | no | `pi`, `hermes`, `herdr`, npm axi suite, firstmate (skipped for `hermes`, and for the server profile, which retires firstmate) |
 | readiness report | yes | yes |
 
 `update` runs from a checkout (the one it is invoked from, else
@@ -138,7 +138,9 @@ continues.
 
 Runtime refresh is also where firstmate advances: `~/firstmate/bin/fm-update.sh`
 fast-forwards its tracked files only and never touches `data/`, `state/`,
-`config/`, or `projects/`.
+`config/`, or `projects/`. The server profile (alps) no longer carries
+firstmate or its browser helper, so that refresh and the firstmate readiness
+row are skipped there; the laptop and wsl hosts keep both.
 
 `--role hermes` targets the joy host's standalone `homeConfigurations.hermes`
 profile (`nix run home-manager -- switch -b hm-bak --flake <checkout>#hermes`;
@@ -155,8 +157,9 @@ that profile must not touch the hermes user's hand-managed dotfiles.
 
 Both lifecycles end with the same readiness report: checkout HEAD vs its
 upstream, `pi` resolving into `~/.pi/agent/install/` rather than the nix
-store, `~/firstmate` remotes (origin on the babbarc fork, or on upstream with
-that fork as the `fork` remote), `hermes --version` and its venv path, the
+store, `~/firstmate` remotes on the hosts that keep firstmate (origin on the
+babbarc fork, or on upstream with that fork as the `fork` remote; the server
+profile skips this row), `hermes --version` and its venv path, the
 curated skills and plugins, the host's Hermes user units, `gh auth status`,
 `gpg` secret keys, `~/.password-store`, and the per-role env keys. Every
 line is PASS/FAIL/SKIP and each FAIL names the one command that fixes it.
