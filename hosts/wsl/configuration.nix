@@ -190,6 +190,8 @@ in
 
     imports = [
       ../../modules/dev
+      ../../modules/dev/firstmate.nix
+      ../../modules/dev/browser-proxy-firstmate.nix
       # Windows-Chrome CDP proxy (WSL-only): a plain systemd --user service
       # that runs containers/systemd/browser-proxy-windows.py directly and
       # exposes localhost:3333 for a Hermes agent. See

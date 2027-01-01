@@ -9,10 +9,8 @@
   # (~/firstmate/.pi/extensions/*.ts) and auto-loads once `pi` is launched
   # from ~/firstmate and the project trust prompt is approved once — no nix
   # wiring needed for it.
-  home.packages = with pkgs; [
-    gh   # firstmate requires `gh auth login` for PR creation
-    jq   # required by the herdr runtime backend for JSON responses
-  ];
+  # gh and jq are not declared here: cli-tools.nix installs them on every host,
+  # so they stay on alps when this module is not imported there.
 
   # home.sessionVariables only reaches interactive shells (via
   # hm-session-vars) — same gap nix/modules/session-path.nix documents for

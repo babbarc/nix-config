@@ -720,7 +720,9 @@ verify_readiness() {
     fi
 
     local fm="$HOME/firstmate" fm_remote=""
-    if [ ! -d "$fm" ]; then
+    if [ "$ROLE" = server ]; then
+      vskip "firstmate: retired on the server role (no clone or browser helper)"
+    elif [ ! -d "$fm" ]; then
       vfail "firstmate: not cloned (fix: run ./setup.sh (install) - firstmateClone bootstraps it)"
     elif [ ! -e "$fm/.git" ]; then
       vfail "firstmate: $fm exists but is not a git clone (fix: move it aside and re-run ./setup.sh (install))"

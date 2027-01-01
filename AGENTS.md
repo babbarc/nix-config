@@ -155,7 +155,9 @@ reconsidering casually.
 `browser-proxy-firstmate.nix` is a separate, permanent exception: the
 migration report says it stays permanently nix-owned (vendored infra config,
 not a personal dotfile), so its two files are vendored directly into this
-repo at `containers/systemd/`.
+repo at `containers/systemd/`. It and `firstmate.nix` are imported by the
+laptop and wsl hosts only; alps retired firstmate and its browser helper, and
+`alps-retires-firstmate` in `flake.nix` keeps them out of alps's profile.
 
 ## hermes joy-stack (Phase 6)
 
@@ -325,7 +327,7 @@ harnesses (claude, codex, kimi, opencode, grok) via `herdr integration
 install`, after `mkdir -p`ing each config dir herdr requires to pre-exist.
 firstmate's herdr backend floor is protocol 14 (needs `herdr` + `jq`;
 `python3` only for optional protocol-16 event push/ordering); all three are
-present on every host (jq in `firstmate.nix`; python3 from
+present on every host (jq in `cli-tools.nix`; python3 from
 `dev-toolchains.nix`, except where a host sets `devToolchains.owner =
 "system"` so the distro's serves, as both Arch hosts do). Fish is the default shell everywhere; on wsl it lands
 at `/etc/profiles/per-user/<user>/bin/fish` (`programs.fish.enable` +
